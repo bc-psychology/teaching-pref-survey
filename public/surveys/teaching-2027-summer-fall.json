@@ -452,6 +452,27 @@
       "show_if": "also_adjunct = Yes and teach_fall_obligation = No"
     },
     {
+      "id": "adjunct_exam_info",
+      "type": "info",
+      "text": "Final exams for online courses",
+      "help": "All online courses have an in-person final exam.\n\nOnline synchronous final exams are held during the time slot that goes with your bell code (e.g., EW6).\n\nIf you want to teach an online asynchronous course, tell us below when during finals week you are available to hold the exam ([academic calendar](https://www.brooklyn.edu/registrar/academic-calendars/)). Scheduling sets the exact day and time, but we can request your preferred slot. The late afternoon and evening slots are generally easier to book.",
+      "show_if": "adjunct_modality != All in-person"
+    },
+    {
+      "id": "adjunct_exam_slots",
+      "type": "checkboxes",
+      "text": "If you teach an online asynchronous course, which finals-week exam slots would work for you?",
+      "options": [
+        "8:00–10:00 am",
+        "10:30 am–12:30 pm",
+        "1:00–3:00 pm",
+        "3:30–5:30 pm",
+        "6:00–8:00 pm",
+        "8:30–10:30 pm"
+      ],
+      "show_if": "adjunct_modality != All in-person"
+    },
+    {
       "id": "adjunct_bell_codes",
       "type": "bellcodes",
       "text": "For the Fall 2027 semester, which bell codes work for you?",

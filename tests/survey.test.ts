@@ -138,6 +138,8 @@ describe("the Summer and Fall 2027 survey", () => {
     const adjOnly = ids({ role: { value: "Doctoral student" }, teach_fall_obligation: "No", also_adjunct: "Yes" });
     expect(adjOnly).toEqual(expect.arrayContaining(["advisor_permission", "adjunct_hours", "adjunct_courses", "adjunct_modality", "adjunct_bell_codes"]));
     expect(adjOnly).not.toContain("bell_codes");
+    const adjOnlyOnline = ids({ role: { value: "Doctoral student" }, teach_fall_obligation: "No", also_adjunct: "Yes", adjunct_modality: { value: "Prefer online" } });
+    expect(adjOnlyOnline).toEqual(expect.arrayContaining(["adjunct_exam_info", "adjunct_exam_slots"]));
     const both = ids({ role: { value: "Doctoral student" }, teach_fall_obligation: "Yes", also_adjunct: "Yes" });
     expect(both).toContain("adjunct_courses");
     expect(both).not.toContain("adjunct_bell_codes");
