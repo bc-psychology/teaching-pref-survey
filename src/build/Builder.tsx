@@ -35,6 +35,8 @@ const TYPE_DEFAULTS: Partial<Record<QuestionType, Partial<Question>>> = {
 };
 
 /** The department's response collector (Cloudflare Worker); every new survey starts with it. */
+/** The scheduling team's address; every new survey starts with it as the contact email. */
+const DEFAULT_CONTACT = "psychscheduling@brooklyn.cuny.edu";
 const DEFAULT_SUBMIT_URL = "https://teaching-pref-survey.teaching-pref-survey.workers.dev/submit";
 
 function blankSurvey(courses: Course[]): Survey {
@@ -44,6 +46,7 @@ function blankSurvey(courses: Course[]): Survey {
     id: "new-survey",
     title: "New survey",
     version: 1,
+    contact: DEFAULT_CONTACT,
     submit_url: DEFAULT_SUBMIT_URL,
     questions: [
       { id: "name", type: "text", text: "What is your name?", required: true },
@@ -532,7 +535,7 @@ function SurveyTab({ survey, patch }: { survey: Survey; patch: (p: Partial<Surve
         {field("term", "Term", "e.g. 2027-spring", { mono: true })}
         {field("closes", "Closes", "Last day to submit (inclusive). Blank = always open.", { type: "date" })}
         {field("version", "Version", "Raise it when you change questions after people have started answering.", { type: "number" })}
-        {field("contact", "Contact email", "Shown on the form for questions and for emailed answers in pilot mode.")}
+        {field("contact", "Contact email", `Shown on the form for questions and for emailed answers in pilot mode; new surveys start with ${DEFAULT_CONTACT}.`)}
         {field("submit_url", "Submit address", `The Cloudflare Worker's /submit URL; new surveys start with ${DEFAULT_SUBMIT_URL}. Blank = pilot mode: people download their answers.`, { mono: true })}
       </div>
       {field("intro", "Introduction", "Shown above the first question. Blank line = new paragraph · **bold** · [link](https://…)", { area: 5 })}
