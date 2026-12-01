@@ -130,8 +130,14 @@
     },
     {
       "id": "teach_fall_obligation",
-      "type": "yesno",
+      "type": "choice",
       "text": "Do you need to teach during the Fall 2027 semester to meet a workload obligation for your funding package?",
+      "help": "If you don't know, we will ask about your lab preferences as if you will teach. Please check with your doctoral advisor.",
+      "options": [
+        "Yes",
+        "No",
+        "I don't know"
+      ],
       "required": true,
       "show_if": "role = Doctoral student"
     },
@@ -269,7 +275,7 @@
         "Prefer online"
       ],
       "required": true,
-      "show_if": "teach_fall_adjunct = Yes or teach_fall_obligation = Yes"
+      "show_if": "teach_fall_adjunct = Yes or teach_fall_obligation != No"
     },
     {
       "id": "online_experience",
@@ -322,7 +328,7 @@
         "No preference"
       ],
       "required": true,
-      "show_if": "teach_fall_obligation = Yes"
+      "show_if": "teach_fall_obligation != No"
     },
     {
       "id": "doctoral_courses",
@@ -342,7 +348,7 @@
       "type": "info",
       "text": "Scheduling lab sections around your doctoral courses",
       "help": "If you are assigned a statistics or experimental psychology lab, we will work with you to schedule it at a time that doesn't conflict with your doctoral courses. We can usually do this once you know your doctoral course schedule. In the meantime, use the bell codes below to show your general time preferences.",
-      "show_if": "teach_fall_obligation = Yes"
+      "show_if": "teach_fall_obligation != No"
     },
     {
       "id": "bell_codes",
@@ -383,14 +389,14 @@
         "ER8: Thu, 8:00–10:45 pm (one evening a week)",
         "EF8: Fri, 8:00–10:45 pm (one evening a week)"
       ],
-      "show_if": "teach_fall = Yes or teach_fall_adjunct = Yes or teach_fall_obligation = Yes"
+      "show_if": "teach_fall = Yes or teach_fall_adjunct = Yes or teach_fall_obligation != No"
     },
     {
       "id": "bell_other",
       "type": "text",
       "text": "Do you prefer any other bell codes?",
       "help": "See the [full list of Fall and Spring bell codes](https://employees.brooklyn.edu/base/fall-and-spring-bell-codes/) and type the codes, separated by commas (e.g., M3, TY9).",
-      "show_if": "teach_fall = Yes or teach_fall_adjunct = Yes or teach_fall_obligation = Yes"
+      "show_if": "teach_fall = Yes or teach_fall_adjunct = Yes or teach_fall_obligation != No"
     },
     {
       "id": "also_adjunct",

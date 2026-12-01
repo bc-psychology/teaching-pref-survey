@@ -129,18 +129,21 @@ describe("the Summer and Fall 2027 survey", () => {
     expect(ids(doc)).not.toContain("fall_hours");
   });
   it("gives doctoral students lab assignments, and adjunct questions when they want them", () => {
-    const labs = ids({ role: { value: "Doctoral student" }, teach_fall_obligation: "Yes", lab_assignment: { value: "No preference" } });
+    const labs = ids({ role: { value: "Doctoral student" }, teach_fall_obligation: { value: "Yes" }, lab_assignment: { value: "No preference" } });
     expect(labs).toEqual(expect.arrayContaining(["lab_assignment", "lab_schedule_note", "bell_codes"]));
     expect(labs).not.toContain("doctoral_courses");
     expect(labs).not.toContain("courses");
-    const regular = ids({ role: { value: "Doctoral student" }, teach_fall_obligation: "Yes", lab_assignment: { value: "I would like to be considered for a regular course" } });
+    const regular = ids({ role: { value: "Doctoral student" }, teach_fall_obligation: { value: "Yes" }, lab_assignment: { value: "I would like to be considered for a regular course" } });
     expect(regular).toContain("doctoral_courses");
-    const adjOnly = ids({ role: { value: "Doctoral student" }, teach_fall_obligation: "No", also_adjunct: "Yes" });
+    const adjOnly = ids({ role: { value: "Doctoral student" }, teach_fall_obligation: { value: "No" }, also_adjunct: "Yes" });
     expect(adjOnly).toEqual(expect.arrayContaining(["advisor_permission", "adjunct_hours", "adjunct_courses", "adjunct_modality", "adjunct_bell_codes"]));
     expect(adjOnly).not.toContain("bell_codes");
-    const adjOnlyOnline = ids({ role: { value: "Doctoral student" }, teach_fall_obligation: "No", also_adjunct: "Yes", adjunct_modality: { value: "Prefer online" } });
+    const adjOnlyOnline = ids({ role: { value: "Doctoral student" }, teach_fall_obligation: { value: "No" }, also_adjunct: "Yes", adjunct_modality: { value: "Prefer online" } });
     expect(adjOnlyOnline).toEqual(expect.arrayContaining(["adjunct_exam_info", "adjunct_exam_slots"]));
-    const both = ids({ role: { value: "Doctoral student" }, teach_fall_obligation: "Yes", also_adjunct: "Yes" });
+    const unsure = ids({ role: { value: "Doctoral student" }, teach_fall_obligation: { value: "I don't know" }, also_adjunct: "Yes" });
+    expect(unsure).toEqual(expect.arrayContaining(["modality_nonfaculty", "lab_assignment", "lab_schedule_note", "bell_codes", "advisor_permission"]));
+    expect(unsure).not.toContain("adjunct_modality");
+    const both = ids({ role: { value: "Doctoral student" }, teach_fall_obligation: { value: "Yes" }, also_adjunct: "Yes" });
     expect(both).toContain("adjunct_courses");
     expect(both).not.toContain("adjunct_bell_codes");
   });
