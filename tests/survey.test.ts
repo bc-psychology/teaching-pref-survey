@@ -215,3 +215,37 @@ describe("looking at responses", () => {
     expect(notResponded(people, latestPerPerson(files)).map((p) => p.id)).toEqual(["p3"]);
   });
 });
+
+describe("surveys open to anyone", () => {
+  const s = load("teaching-2027-summer-fall");
+  const resp = (email: string, at: string, id: string): ResponseFile => ({
+    format: "tps-response",
+    survey_id: s.id,
+    survey_version: 1,
+    response_id: id,
+    submitted_at: at,
+    answers: { name: "Alex Rivera", email },
+  });
+
+  it("keeps the access setting through JSON and Excel", () => {
+    expect(s.access).toBe("anyone");
+    expect(surveyFromJson(JSON.parse(surveyToJson(s))).access).toBe("anyone");
+    expect(surveyFromXlsxBytes(surveyToXlsxBytes(s)).access).toBe("anyone");
+    const personal = load("adjunct-student-2027-spring");
+    expect(personal.access).toBeUndefined();
+    expect(surveyToJson(personal)).not.toContain('"access"');
+  });
+  it("keeps the latest submission per email, ignoring case", () => {
+    const files = [resp("A@example.edu", "2027-03-01T10:00:00Z", "AAAAAA"), resp("a@example.edu; alt@gmail.com", "2027-03-02T10:00:00Z", "BBBBBB")];
+    const latest = latestPerPerson(files);
+    expect(latest.map((r) => r.response_id)).toEqual(["BBBBBB"]);
+    expect(responsesTable(s, latest)[0]).toContain("response_id");
+  });
+  it("matches the people list by any email when there are no ids", () => {
+    const csv = new TextEncoder().encode("id,name,email\np1,Alex Rivera,alt@gmail.com\n,Sam Lee,sam@example.edu\np3,Kim Park,kim@example.edu\n");
+    const people = readPeopleList(csv);
+    expect(people).toHaveLength(3);
+    const files = [resp("a@example.edu; ALT@gmail.com", "2027-03-02T10:00:00Z", "BBBBBB"), resp("sam@example.edu", "2027-03-02T11:00:00Z", "CCCCCC")];
+    expect(notResponded(people, files).map((p) => p.name)).toEqual(["Kim Park"]);
+  });
+});

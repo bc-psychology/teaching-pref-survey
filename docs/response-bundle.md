@@ -5,14 +5,18 @@ How survey answers are stored, and the one-file bundle the builder makes for oth
 
 ## Where the answers are
 
-The response collector (the Worker) commits one file per person to the private repo
-`bc-psychology/teaching-pref-responses`:
+The response collector (the Worker) commits the answers to the private repo
+`bc-psychology/teaching-pref-responses`. How files are named depends on the survey's
+`access` setting:
 
 ```
-responses/<survey id>/<person id>.json
+responses/<survey id>/<person id>.json              personal links (the default)
+responses/<survey id>/<UTC time>-<code>.json        open to anyone, e.g. 2027-03-04T152210Z-K3F9QZ.json
 ```
 
-A resubmission replaces the file; git history keeps the earlier versions. To work with the
+With personal links there is one file per person, and a resubmission replaces it (git history
+keeps the earlier versions). With an open survey every submission is a new file, so one person
+can have several; the newest per email address is the one to use. To work with the
 answers, keep a clone of that repo and `git pull` it. In the builder, open the survey, go to
 **Responses** and choose the `responses/<survey id>/` folder.
 
@@ -33,6 +37,10 @@ answers, keep a clone of that repo and `git pull` it. In the builder, open the s
 - `person_id` comes from the personal link. It is the person's id in the scheduler, so no
   name or email matching is needed. (Files people downloaded in pilot mode have no
   `person_id`; use their `name` and `email` answers.)
+- Surveys open to anyone have `response_id` (the six-character code in the file name, also
+  shown to the person as a confirmation code) instead of `person_id`. Match these people by
+  their `email` answer, which may hold several addresses separated by semicolons, or their
+  `name`.
 - `answers` is keyed by question `id`. Only questions the person saw are present (a
   `show_if` that hid a question drops its answer), and empty answers are left out.
 - `survey_version` is the survey's `version` when the person answered.
@@ -55,7 +63,8 @@ answers, keep a clone of that repo and `git pull` it. In the builder, open the s
   wording, options, `show_if` and settings, plus the course list. A reader can interpret any
   version of any survey from the bundle alone.
 - `responses` has one response per person (the latest submission), sorted by name. Personal
-  link tokens are removed.
+  link tokens are removed. Without personal links, "per person" means per email address
+  (the first one in the email answer, ignoring case).
 
 ## Answer values by question type
 

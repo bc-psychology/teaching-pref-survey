@@ -35,8 +35,8 @@ export function SurveyForm({ survey, token, preview }: { survey: Survey; token?:
   const asked = shown.filter((q) => q.type !== "info");
   const answered = asked.filter((q) => cleanAnswers(survey, answers)[q.id] !== undefined).length;
   const closed = !preview && isClosed(survey);
-  /** A live survey (one with a submit address) only accepts answers from personal links. */
-  const needsLink = !preview && !!survey.submit_url && !token;
+  /** A live survey (one with a submit address) only accepts personal links, unless it is open to anyone. */
+  const needsLink = !preview && !!survey.submit_url && survey.access !== "anyone" && !token;
 
   const set = (id: string, v: Answers[string]) => setAnswers((a) => ({ ...a, [id]: v }));
 
@@ -68,9 +68,13 @@ export function SurveyForm({ survey, token, preview }: { survey: Survey; token?:
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ token, surveyId: survey.id, surveyVersion: survey.version, answers: response.answers }),
         });
-        const reply = (await res.json().catch(() => ({}))) as { message?: string; submittedAt?: string };
+        const reply = (await res.json().catch(() => ({}))) as { message?: string; submittedAt?: string; responseId?: string };
         if (!res.ok) throw new Error(reply.message || `The server answered ${res.status}.`);
-        setPhase({ kind: "done", response: { ...response, submitted_at: reply.submittedAt ?? response.submitted_at }, sent: true });
+        setPhase({
+          kind: "done",
+          response: { ...response, submitted_at: reply.submittedAt ?? response.submitted_at, ...(reply.responseId ? { response_id: reply.responseId } : {}) },
+          sent: true,
+        });
       } catch (e) {
         setPhase({ kind: "failed", response, error: e instanceof Error ? e.message : String(e) });
       }
@@ -98,6 +102,11 @@ export function SurveyForm({ survey, token, preview }: { survey: Survey; token?:
               <p>
                 This survey is in pilot mode, so answers are not sent automatically. Please <strong>download your answers</strong> and email the
                 file{survey.contact ? <> to {survey.contact}</> : null}.
+              </p>
+            )}
+            {r.response_id && (
+              <p>
+                Your confirmation code is <strong className="mono">{r.response_id}</strong>. If you write to us about this submission, please include it.
               </p>
             )}
             <p className="muted small">Submitted {new Date(r.submitted_at).toLocaleString()}</p>

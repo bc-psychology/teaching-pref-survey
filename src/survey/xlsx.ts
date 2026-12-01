@@ -18,6 +18,7 @@ const SURVEY_FIELDS: { key: keyof Survey; label: string; note: string }[] = [
   { key: "closes", label: "closes", note: "last day to submit, YYYY-MM-DD; blank = open" },
   { key: "contact", label: "contact", note: "who to write to with questions" },
   { key: "submit_url", label: "submit_url", note: "blank = respondents download their answers" },
+  { key: "access", label: "access", note: "who can answer: personal (personal links only; the default) or anyone (anyone with the link)" },
   { key: "intro", label: "intro", note: "text above the first question" },
   { key: "thanks", label: "thanks", note: "text after submitting" },
 ];
@@ -153,6 +154,7 @@ export function surveyFromWorkbook(wb: XLSX.WorkBook): Survey {
     closes: normalizeDate(meta.closes ?? ""),
     contact: meta.contact || undefined,
     submit_url: meta.submit_url || undefined,
+    access: (meta.access?.trim().toLowerCase() || undefined) as Survey["access"],
     intro: meta.intro || undefined,
     thanks: meta.thanks || undefined,
     questions,

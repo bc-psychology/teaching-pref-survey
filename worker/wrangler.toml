@@ -10,3 +10,10 @@ RESPONSES_REPO = "bc-psychology/teaching-pref-responses"
 RESPONSES_BRANCH = "main"
 ALLOWED_ORIGINS = "https://bc-psychology.github.io,http://localhost:5191"
 SURVEYS_BASE = "https://bc-psychology.github.io/teaching-pref-survey/surveys/"
+
+# At most 20 submissions a minute from one IP address, so a survey open to anyone cannot be
+# flooded. Kept loose because people on the campus network can share one address.
+[[ratelimits]]
+name = "SUBMIT_LIMITER"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }

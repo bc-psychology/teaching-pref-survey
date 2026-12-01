@@ -7,6 +7,7 @@
   "version": 1,
   "contact": "psychscheduling@brooklyn.cuny.edu",
   "submit_url": "https://teaching-pref-survey.teaching-pref-survey.workers.dev/submit",
+  "access": "anyone",
   "intro": "This survey is for faculty, adjunct instructors and doctoral students. We are scheduling earlier than usual this year, so this one survey covers both the **Fall 2027** semester and **Summer Sessions 1 and 2** in 2027.\n\nPlease tell us your teaching preferences for both.\n\nPlease give as much detail as possible. If we missed anything, you can tell us in the last question. Thanks!",
   "thanks": "Thank you! Your answers help us build the schedule. If anything changes, you can submit again with the same link and we will use your latest answers.",
   "questions": [

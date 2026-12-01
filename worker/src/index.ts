@@ -4,8 +4,13 @@
  *
  *   POST /submit   { token, surveyId, surveyVersion, answers }
  *
- * The personal-link token map lives in the private repo (tokens.json: { "<token>": "<person id>" }),
- * so it never appears in the public site. Answers are checked against the published survey
+ * Two kinds of survey, set by the survey's `access`:
+ * - personal (default): only personal links. The token map lives in the private repo
+ *   (tokens.json: { "<token>": "<person id>" }), so it never appears in the public site. One
+ *   file per person, responses/<survey>/<person id>.json, replaced on resubmission.
+ * - anyone: anyone with the survey link. Each submission is a new file,
+ *   responses/<survey>/<UTC time>-<code>.json, and is never overwritten.
+ * Answers are checked against the published survey
  * (closing date, required questions, hidden questions dropped) with the same code the page uses.
  * Request bodies are never logged.
  */
@@ -23,6 +28,8 @@ export interface Env {
   ALLOWED_ORIGINS: string;
   /** Where published surveys live, ending in /, e.g. https://bc-psychology.github.io/teaching-pref-survey/surveys/ */
   SURVEYS_BASE: string;
+  /** Cloudflare rate limiter (wrangler.toml [[ratelimits]]), keyed by the sender's IP address. */
+  SUBMIT_LIMITER?: { limit(o: { key: string }): Promise<{ success: boolean }> };
 }
 
 const MAX_BODY = 50_000;
@@ -46,6 +53,12 @@ export default {
     if (req.method !== "POST") return reply(405, "Use POST.");
     if (!allowed.includes(origin)) return reply(403, "This page is not allowed to submit answers.");
 
+    if (env.SUBMIT_LIMITER) {
+      const ip = req.headers.get("CF-Connecting-IP") ?? "unknown";
+      const { success } = await env.SUBMIT_LIMITER.limit({ key: ip });
+      if (!success) return reply(429, "Too many submissions from your network just now. Please wait a minute and try again.");
+    }
+
     const raw = await req.text();
     if (raw.length > MAX_BODY) return reply(413, "Your answers are too long to send. Please shorten the longest ones.");
     let body: { token?: unknown; surveyId?: unknown; surveyVersion?: unknown; answers?: unknown };
@@ -56,7 +69,6 @@ export default {
     }
     const { token, surveyId, answers } = body;
     if (typeof surveyId !== "string" || !ID_RE.test(surveyId)) return reply(400, "Unknown survey.");
-    if (typeof token !== "string" || !TOKEN_RE.test(token)) return reply(403, "This link is not a personal survey link. Please use the link from your email.");
     if (!answers || typeof answers !== "object" || Array.isArray(answers)) return reply(400, "The answers could not be read.");
 
     try {
@@ -66,26 +78,40 @@ export default {
       if (!survey) return reply(404, "Unknown survey.");
       if (isClosed(survey)) return reply(410, `This survey closed on ${survey.closes}.`);
 
-      const tokens = await gh.readJson<Record<string, string>>("tokens.json");
-      const personId = tokens?.json[token];
-      if (!personId || !PERSON_RE.test(personId)) return reply(403, "This personal link is not recognised. Please use the link from your email.");
+      let personId: string | undefined;
+      if (survey.access !== "anyone") {
+        if (typeof token !== "string" || !TOKEN_RE.test(token)) return reply(403, "This link is not a personal survey link. Please use the link from your email.");
+        const tokens = await gh.readJson<Record<string, string>>("tokens.json");
+        personId = tokens?.json[token];
+        if (!personId || !PERSON_RE.test(personId)) return reply(403, "This personal link is not recognised. Please use the link from your email.");
+      }
 
       const problems = answerProblems(survey, answers as Answers);
       if (Object.keys(problems).length) return reply(422, "Some required answers are missing.", { problems });
 
       const submittedAt = new Date().toISOString();
-      const record = {
+      const record = (extra: Record<string, string>) => ({
         format: "tps-response",
         survey_id: survey.id,
         survey_version: survey.version,
         ...(survey.term ? { term: survey.term } : {}),
-        person_id: personId,
+        ...extra,
         submitted_at: submittedAt,
         answers: cleanAnswers(survey, answers as Answers),
-      };
-      const path = `responses/${survey.id}/${personId}.json`;
-      await gh.writeJson(path, record, `Response ${survey.id} ${personId}`);
-      return reply(200, "Saved.", { submittedAt });
+      });
+      if (personId) {
+        await gh.writeJson(`responses/${survey.id}/${personId}.json`, record({ person_id: personId }), `Response ${survey.id} ${personId}`);
+        return reply(200, "Saved.", { submittedAt });
+      }
+      // Open survey: a new file every time. A taken name (vanishingly rare) gets a new code.
+      const stamp = fileStamp(submittedAt);
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const responseId = responseCode();
+        const name = `${stamp}-${responseId}`;
+        if (await gh.createJson(`responses/${survey.id}/${name}.json`, record({ response_id: responseId }), `Response ${survey.id} ${name}`))
+          return reply(200, "Saved.", { submittedAt, responseId });
+      }
+      throw new Error("could not find a free file name");
     } catch (e) {
       // Log the failure, never the answers.
       console.error("submit failed:", e instanceof Error ? e.message : String(e));
@@ -99,6 +125,18 @@ async function loadSurvey(env: Env, id: string): Promise<Survey | null> {
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`survey fetch ${res.status}`);
   return surveyFromJson(await res.json());
+}
+
+/** 2027-03-04T15:22:10.123Z → 2027-03-04T152210Z (sorts by time, safe in file names). */
+export function fileStamp(iso: string): string {
+  return iso.replace(/\.\d+Z$/, "Z").replace(/:/g, "");
+}
+
+/** Six characters people can read back without mixing up 0/O or 1/I/L. */
+const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+export function responseCode(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(6));
+  return Array.from(bytes, (b) => CODE_CHARS[b % CODE_CHARS.length]).join("");
 }
 
 function b64encode(text: string): string {
@@ -135,6 +173,18 @@ export function github(env: Env) {
     async readJson<T>(path: string): Promise<{ sha: string; json: T } | null> {
       const f = await read(path);
       return f ? { sha: f.sha, json: JSON.parse(f.text) as T } : null;
+    },
+    /** Create a new file; false if that path already exists (never overwrites). */
+    async createJson(path: string, data: unknown, message: string): Promise<boolean> {
+      const content = b64encode(JSON.stringify(data, null, 2) + "\n");
+      const res = await fetch(api(path), {
+        method: "PUT",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ message, content, branch }),
+      });
+      if (res.ok) return true;
+      if (res.status === 409 || res.status === 422) return false;
+      throw new Error(`GitHub write ${path}: ${res.status}`);
     },
     /** Create or overwrite; retries once if the file changed underneath (two quick submits). */
     async writeJson(path: string, data: unknown, message: string): Promise<void> {

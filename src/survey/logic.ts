@@ -1,6 +1,7 @@
 import {
   QUESTION_TYPES,
   SCHEMA_VERSION,
+  SURVEY_ACCESS,
   SURVEY_FORMAT,
   type Answers,
   type AnswerValue,
@@ -359,6 +360,7 @@ export function checkSurvey(s: Survey): SurveyIssue[] {
   if (s.closes && !/^\d{4}-\d{2}-\d{2}$/.test(s.closes)) err("survey", "The closing date must look like 2026-12-01.");
   if (s.submit_url && !/^(https:\/\/|http:\/\/localhost(:\d+)?\/)/.test(s.submit_url))
     err("survey", "The submit address must start with https:// (or http://localhost for local testing).");
+  if (s.access && !(SURVEY_ACCESS as readonly string[]).includes(s.access)) err("survey", 'Who can answer must be "personal" or "anyone".');
   if (!s.questions.length) err("survey", "The survey has no questions.");
 
   const seen = new Set<string>();
@@ -440,6 +442,7 @@ export function surveyFromJson(data: unknown): Survey {
     thanks: d.thanks,
     closes: d.closes || undefined,
     submit_url: d.submit_url || undefined,
+    access: d.access === "anyone" ? "anyone" : undefined,
     contact: d.contact || undefined,
     questions: d.questions.map((q) => ({ ...q, type: String(q.type).trim().toLowerCase() as Question["type"] })),
     courses: Array.isArray(d.courses) ? d.courses : [],
@@ -467,6 +470,7 @@ export function surveyToJson(s: Survey): string {
     closes: s.closes,
     contact: s.contact,
     submit_url: s.submit_url,
+    access: s.access === "anyone" ? "anyone" : undefined,
     intro: s.intro,
     thanks: s.thanks,
     questions: q,

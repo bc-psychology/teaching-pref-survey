@@ -27,6 +27,16 @@ overwrites the file, and git history keeps the earlier versions. `npm run links`
 tokens and the mail-merge list. A survey becomes live when its `submit_url` points at the
 Worker. After that, the page only accepts answers through personal links.
 
+**Open surveys:** a survey with `access: anyone` ("Who can answer" in Survey settings) takes
+answers from anyone with the plain link (`take.html?s=<id>`), with no personal links or
+`tokens.json`. Every submission is kept as a new file,
+`responses/<survey id>/<UTC time>-<code>.json` (for example
+`2027-03-04T152210Z-K3F9QZ.json`), and is never overwritten. The code is also the
+`response_id` in the file and the confirmation code people see after submitting. People can
+submit more than once; the builder's Responses tab keeps the latest submission per email
+address (the first address in the email answer) and matches the people list by email. The
+Worker allows at most 20 submissions a minute from one IP address.
+
 Setting it up and testing it end to end: [docs/testing-the-pipeline.md](docs/testing-the-pipeline.md).
 
 ## Working on it
@@ -46,7 +56,7 @@ npm run worker:deploy
 
 ## Survey format
 
-A survey has settings (id, title, term, version, closes, contact, submit_url, intro, thanks),
+A survey has settings (id, title, term, version, closes, contact, submit_url, access, intro, thanks),
 a list of questions and a course list. In Excel these are the **Survey**, **Questions** and
 **Courses** sheets (a **Help** sheet explains the columns). The JSON file and the workbook hold
 the same thing, and either can be opened in the builder.

@@ -99,6 +99,12 @@ export interface Survey {
   closes?: string;
   /** Where answers are posted. Blank = respondents download their answers (pilot mode). */
   submit_url?: string;
+  /**
+   * Who can submit to the response collector. "personal" (the default): only personal links
+   * (?t=…), one file per person. "anyone": anyone with the survey link; every submission is
+   * kept as its own file, named by time and a random code.
+   */
+  access?: SurveyAccess;
   /** Contact shown on the form, e.g. "psychology@brooklyn.cuny.edu". */
   contact?: string;
   questions: Question[];
@@ -106,6 +112,9 @@ export interface Survey {
 }
 
 /** What a choice / checkboxes answer looks like when an option asks for an explanation. */
+export const SURVEY_ACCESS = ["personal", "anyone"] as const;
+export type SurveyAccess = (typeof SURVEY_ACCESS)[number];
+
 export interface ChoiceAnswer {
   value: string;
   explain?: string;
@@ -144,6 +153,8 @@ export interface ResponseFile {
   token?: string;
   /** Added by the response collector from the personal link's token. */
   person_id?: string;
+  /** Added by the response collector for surveys open to anyone: the random code in the file name. */
+  response_id?: string;
   submitted_at: string;
   answers: Answers;
 }

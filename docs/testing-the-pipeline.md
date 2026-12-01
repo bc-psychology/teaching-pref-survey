@@ -97,6 +97,13 @@ land. Part D does the same with the deployed Worker and the live site.
 13. Optional: set **Closes** to yesterday, republish, and confirm the survey says it is
     closed. Submissions are refused by the Worker too.
 
+## Surveys open to anyone
+
+A survey with `access: anyone` skips steps 3–5 (no personal links, no `tokens.json`). To test
+one, open `take.html?s=<survey id>` with no `&t=`, submit twice, and check that
+`responses/<survey id>/` in the private repo gets two files named `<UTC time>-<code>.json`,
+and that each code matches the confirmation code the page showed.
+
 ## Cleaning up
 
 - Remove `pipeline-test` from `public/surveys/` and `index.json`, then push.

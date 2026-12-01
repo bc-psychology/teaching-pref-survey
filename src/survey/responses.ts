@@ -17,6 +17,7 @@ export function responsesTable(survey: Survey, responses: ResponseFile[]): (stri
     { header: "submitted_at", get: (r) => r.submitted_at },
     { header: "person_id", get: (r) => r.person_id ?? "" },
     { header: "token", get: (r) => r.token ?? "" },
+    { header: "response_id", get: (r) => r.response_id ?? "" },
     { header: "survey_version", get: (r) => r.survey_version },
   ];
   for (const q of survey.questions) {
@@ -96,12 +97,15 @@ export function responsesToXlsxBytes(survey: Survey, responses: ResponseFile[]):
 
 // ---------- Looking at a set of responses ----------
 
-/** Who a response belongs to: the person from the personal link, else the token or email answer. */
+/**
+ * Who a response belongs to: the person from the personal link, else the token, else the first
+ * email answer (surveys open to anyone), else the submission itself.
+ */
 export function respondentKey(r: ResponseFile): string {
   if (r.person_id) return `person:${r.person_id}`;
   if (r.token) return `token:${r.token}`;
   const email = typeof r.answers.email === "string" ? (emailList(r.answers.email)[0] ?? "").toLowerCase() : "";
-  return email ? `email:${email}` : `file:${r.submitted_at}`;
+  return email ? `email:${email}` : `file:${r.response_id ?? ""}:${r.submitted_at}`;
 }
 
 /** One response per person, the latest submission winning; sorted by name. */
@@ -190,11 +194,17 @@ export function readPeopleList(bytes: ArrayBuffer | Uint8Array): ListedPerson[] 
     const key = Object.keys(r).find((k) => k.trim().toLowerCase() === name);
     return key ? String(r[key]).trim() : "";
   };
-  return rows.map((r) => ({ id: col(r, "id"), name: col(r, "name"), email: col(r, "email") })).filter((p) => p.id);
+  return rows.map((r) => ({ id: col(r, "id"), name: col(r, "name"), email: col(r, "email") })).filter((p) => p.id || p.email);
 }
 
-/** People on the list with no response (matched by person_id). */
+/**
+ * People on the list with no response. A person counts as responded when a response carries
+ * their id (personal links) or any of their email addresses (surveys open to anyone).
+ */
 export function notResponded(people: ListedPerson[], responses: ResponseFile[]): ListedPerson[] {
-  const done = new Set(responses.map((r) => r.person_id).filter(Boolean));
-  return people.filter((p) => !done.has(p.id)).sort((a, b) => a.name.localeCompare(b.name));
+  const ids = new Set(responses.map((r) => r.person_id).filter(Boolean));
+  const emails = new Set(responses.flatMap((r) => (typeof r.answers.email === "string" ? emailList(r.answers.email).map((e) => e.toLowerCase()) : [])));
+  return people
+    .filter((p) => !(p.id && ids.has(p.id)) && !emailList(p.email).some((e) => emails.has(e.toLowerCase())))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }

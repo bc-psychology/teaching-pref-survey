@@ -537,6 +537,18 @@ function SurveyTab({ survey, patch }: { survey: Survey; patch: (p: Partial<Surve
         {field("version", "Version", "Raise it when you change questions after people have started answering.", { type: "number" })}
         {field("contact", "Contact email", `Shown on the form for questions and for emailed answers in pilot mode; new surveys start with ${DEFAULT_CONTACT}.`)}
         {field("submit_url", "Submit address", `The Cloudflare Worker's /submit URL; new surveys start with ${DEFAULT_SUBMIT_URL}. Blank = pilot mode: people download their answers.`, { mono: true })}
+        <label className="field">
+          <span>Who can answer</span>
+          <select value={survey.access ?? "personal"} onChange={(e) => patch({ access: e.target.value === "anyone" ? "anyone" : undefined })}>
+            <option value="personal">Personal links only</option>
+            <option value="anyone">Anyone with the link</option>
+          </select>
+          <span className="hint">
+            {survey.access === "anyone"
+              ? "Everyone uses the same link. Every submission is saved as its own file (time + random code); the Responses tab keeps the latest per email."
+              : "Each person needs their own link (npm run links). A resubmission replaces that person's earlier answers."}
+          </span>
+        </label>
       </div>
       {field("intro", "Introduction", "Shown above the first question. Blank line = new paragraph · **bold** · [link](https://…)", { area: 5 })}
       {field("thanks", "Thank-you message", "Shown after a successful submission.", { area: 3 })}
@@ -681,7 +693,7 @@ function ResponsesTab({ survey, published, onOpen }: { survey: Survey; published
   async function addPeople(f: File) {
     try {
       const list = readPeopleList(await f.arrayBuffer());
-      if (!list.length) throw new Error("no rows with an id column");
+      if (!list.length) throw new Error("no rows with an id or email column");
       setPeople(list);
       setView("missing");
     } catch (e) {
@@ -842,8 +854,8 @@ function ResponsesTab({ survey, published, onOpen }: { survey: Survey; published
                     </tr>
                   </thead>
                   <tbody>
-                    {missing.map((p) => (
-                      <tr key={p.id}>
+                    {missing.map((p, i) => (
+                      <tr key={`${p.id}:${p.email}:${i}`}>
                         <td>{p.name}</td>
                         <td>{p.email}</td>
                         <td>
@@ -859,7 +871,7 @@ function ResponsesTab({ survey, published, onOpen }: { survey: Survey; published
             ) : (
               <p className="muted small">
                 Add the people list (the <code>private/links-{survey.id}.csv</code> file from <code>npm run links</code>, or any list with id, name and email
-                columns) to see who has not responded yet.
+                columns) to see who has not responded yet. People are matched by id (personal links) or by any of their email addresses.
               </p>
             ))}
         </>
@@ -924,7 +936,16 @@ function ResponseDetail({ survey, r }: { survey: Survey; r: ResponseFile }) {
   return (
     <div>
       <p className="small muted">
-        person_id <code>{r.person_id ?? "—"}</code> · survey version {r.survey_version} · submitted {new Date(r.submitted_at).toLocaleString()}
+        {r.response_id ? (
+          <>
+            confirmation code <code>{r.response_id}</code>
+          </>
+        ) : (
+          <>
+            person_id <code>{r.person_id ?? "—"}</code>
+          </>
+        )}{" "}
+        · survey version {r.survey_version} · submitted {new Date(r.submitted_at).toLocaleString()}
       </p>
       <dl className="summary">
         {qs.map((q) => {
