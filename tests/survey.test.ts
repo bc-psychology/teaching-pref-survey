@@ -64,7 +64,7 @@ describe("conditions", () => {
     expect(evaluate("a = No or b = z", ans)).toBe(false);
   });
   it("reports bad conditions in checkSurvey", () => {
-    const s = load(EXAMPLES[0]);
+    const s = load("adjunct-student-2027-spring");
     s.questions[3] = { ...s.questions[3], show_if: "nope = Yes" };
     s.questions[4] = { ...s.questions[4], show_if: "teach_winter = Maybe" };
     const msgs = checkSurvey(s).map((i) => i.message);
