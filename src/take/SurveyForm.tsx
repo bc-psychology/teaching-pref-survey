@@ -160,6 +160,7 @@ export function SurveyForm({ survey, token, preview }: { survey: Survey; token?:
         )}
         <p className="muted small">
           Questions marked <span className="req">*</span> are required. Your answers are saved in this browser as you go, so you can come back later.
+          If you need to change anything after you submit, open the same link you used to reach this survey and submit again; we will use your latest answers.
           Responses are seen only by the department's scheduling team and are used to plan the teaching schedule.
         </p>
         {restored && (
