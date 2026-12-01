@@ -118,13 +118,29 @@ describe("the Summer and Fall 2027 survey", () => {
   const ids = (a: Answers) => visibleQuestions(s, a).map((q) => q.id);
   it("follows the role", () => {
     const fac = ids({ role: { value: "Faculty" }, teach_fall: "Yes" });
-    expect(fac).toContain("workload_target");
-    expect(fac).not.toContain("fall_credits");
-    const adj = ids({ role: { value: "Adjunct instructor" }, teach_fall: "Yes" });
-    expect(adj).toContain("fall_credits");
+    expect(fac).toEqual(expect.arrayContaining(["workload_target", "modality", "courses", "bell_codes"]));
+    expect(fac).not.toContain("fall_hours");
+    const adj = ids({ role: { value: "Adjunct instructor" }, teach_fall_adjunct: "Yes", other_bc: "Yes" });
+    expect(adj).toEqual(expect.arrayContaining(["fall_hours", "other_bc_hours", "other_cuny", "modality_nonfaculty", "courses", "bell_codes"]));
     expect(adj).not.toContain("workload_target");
-    expect(adj).not.toContain("student_line");
-    expect(ids({ role: { value: "Doctoral student" } })).toContain("student_line");
+    expect(adj).not.toContain("program_year");
+    const doc = { role: { value: "Doctoral student" } };
+    expect(ids(doc)).toEqual(expect.arrayContaining(["program_year", "funding", "teach_fall_obligation", "also_adjunct", "doc_other_bc"]));
+    expect(ids(doc)).not.toContain("fall_hours");
+  });
+  it("gives doctoral students lab assignments, and adjunct questions when they want them", () => {
+    const labs = ids({ role: { value: "Doctoral student" }, teach_fall_obligation: "Yes", lab_assignment: { value: "No preference" } });
+    expect(labs).toEqual(expect.arrayContaining(["lab_assignment", "lab_schedule_note", "bell_codes"]));
+    expect(labs).not.toContain("doctoral_courses");
+    expect(labs).not.toContain("courses");
+    const regular = ids({ role: { value: "Doctoral student" }, teach_fall_obligation: "Yes", lab_assignment: { value: "I would like to be considered for a regular course" } });
+    expect(regular).toContain("doctoral_courses");
+    const adjOnly = ids({ role: { value: "Doctoral student" }, teach_fall_obligation: "No", also_adjunct: "Yes" });
+    expect(adjOnly).toEqual(expect.arrayContaining(["advisor_permission", "adjunct_hours", "adjunct_courses", "adjunct_modality", "adjunct_bell_codes"]));
+    expect(adjOnly).not.toContain("bell_codes");
+    const both = ids({ role: { value: "Doctoral student" }, teach_fall_obligation: "Yes", also_adjunct: "Yes" });
+    expect(both).toContain("adjunct_courses");
+    expect(both).not.toContain("adjunct_bell_codes");
   });
   it("asks about each summer session ticked", () => {
     const a = ids({ teach_summer: "Yes", summer_sessions: [{ value: "Summer Session 2" }] });
@@ -138,7 +154,7 @@ describe("the Summer and Fall 2027 survey", () => {
   it("keeps bell codes in a spreadsheet row and a summary", () => {
     const bell = s.questions.find((q) => q.id === "bell_codes")!;
     const v = { available: ["MW9"], preferred: ["TR11", "EMW6"] };
-    const r: ResponseFile = { format: "tps-response", survey_id: s.id, survey_version: 1, submitted_at: "2026-12-01T00:00:00Z", answers: { teach_fall: "Yes", bell_codes: v } };
+    const r: ResponseFile = { format: "tps-response", survey_id: s.id, survey_version: 1, submitted_at: "2026-12-01T00:00:00Z", answers: { role: { value: "Faculty" }, teach_fall: "Yes", bell_codes: v } };
     const [head, row] = responsesTable(s, [r]);
     expect(row[head.indexOf("bell_codes MW9")]).toBe("available");
     expect(row[head.indexOf("bell_codes TR11")]).toBe("preferred");
@@ -147,7 +163,8 @@ describe("the Summer and Fall 2027 survey", () => {
       "Preferred: TR11 (Tue & Thu, 11:00 am–12:15 pm), EMW6 (Mon & Wed, 6:30–7:45 pm)",
       "Available: MW9 (Mon & Wed, 9:30–10:45 am)",
     ]);
-    expect(cleanAnswers(s, { teach_fall: "Yes", bell_codes: { available: [], preferred: [] } })).toEqual({ teach_fall: "Yes" });
+    const fac = { role: { value: "Faculty" }, teach_fall: "Yes" };
+    expect(cleanAnswers(s, { ...fac, bell_codes: { available: [], preferred: [] } })).toEqual(fac);
   });
 });
 

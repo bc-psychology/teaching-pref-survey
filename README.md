@@ -71,7 +71,7 @@ Question types:
 | `info` | Text only (heading + `help`) | | |
 | `text`, `longtext`, `email` | A line, a paragraph box, an email box (several addresses separated by `;` are allowed) | | |
 | `yesno` | Yes / No buttons | | |
-| `choice` | Pick one | the choices; `Unsure [explain: Tell us more]` asks for details | |
+| `choice` | Pick one | the choices; `Unsure [explain: Tell us more]` asks for details | `dropdown` (`yes` shows a dropdown list) |
 | `checkboxes` | Pick any | the choices; `[explain]` works too | |
 | `number` | A number box with − / +, optionally a slider | optional label | `min`, `max`, `step`, `slider`, `unit` |
 | `numbers` | One number per row, with a total | the row labels | `min`, `max`, `step`, `total`, `unit` |

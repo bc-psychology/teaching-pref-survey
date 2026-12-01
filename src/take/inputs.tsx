@@ -110,9 +110,41 @@ function YesNo({ value, onChange, q }: InputProps<string>) {
   );
 }
 
-function Choice({ q, value, onChange }: InputProps<ChoiceAnswer>) {
+function Choice({ q, value, onChange, labelId }: InputProps<ChoiceAnswer>) {
   const name = useId();
   const opts = (q.options ?? []).map(parseOption);
+  if (flag(q, "dropdown")) {
+    const o = opts.find((x) => x.label === value?.value);
+    return (
+      <div className="dropdown">
+        <select
+          className="choice-select"
+          aria-labelledby={labelId}
+          value={value?.value ?? ""}
+          onChange={(e) => {
+            const pick = opts.find((x) => x.label === e.target.value);
+            onChange(pick ? { value: pick.label, ...(pick.explain ? { explain: "" } : {}) } : undefined);
+          }}
+        >
+          <option value="">Choose…</option>
+          {opts.map((x) => (
+            <option key={x.label} value={x.label}>
+              {x.label}
+            </option>
+          ))}
+        </select>
+        {o?.explain && (
+          <input
+            className="text explain"
+            placeholder={o.explain}
+            aria-label={o.explain}
+            value={value?.explain ?? ""}
+            onChange={(e) => onChange({ value: o.label, explain: e.target.value })}
+          />
+        )}
+      </div>
+    );
+  }
   return (
     <div className="options" role="radiogroup">
       {opts.map((o) => {

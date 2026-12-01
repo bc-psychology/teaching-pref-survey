@@ -33,7 +33,7 @@ export const TYPE_HELP: Record<QuestionType, { label: string; help: string }> = 
   yesno: { label: "Yes / No", help: "Two buttons, Yes and No." },
   choice: {
     label: "Choose one",
-    help: "One answer from the options. Add [explain] after an option to ask for details when it is picked, e.g. Unsure [explain: Tell us about your situation].",
+    help: "One answer from the options. Add [explain] after an option to ask for details when it is picked, e.g. Unsure [explain: Tell us about your situation]. Settings: dropdown (yes shows a dropdown list instead of buttons).",
   },
   checkboxes: { label: "Choose any", help: "Any number of the options. [explain] works here too." },
   number: { label: "Number", help: "Settings: min, max, step, slider (yes/no), unit. The option list, if any, labels the number (first option only)." },

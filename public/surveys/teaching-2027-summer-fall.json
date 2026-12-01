@@ -34,23 +34,77 @@
       "required": true
     },
     {
-      "id": "student_line",
+      "id": "program_year",
       "type": "choice",
-      "text": "Are you teaching on a student line? For example, a Grad B, or a Graduate Center Fellowship?",
+      "text": "In Fall 2027, how many years will you have been in the doctoral program?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15"
+      ],
+      "required": true,
+      "show_if": "role = Doctoral student",
+      "settings": {
+        "dropdown": "yes"
+      }
+    },
+    {
+      "id": "has_bc_mentor",
+      "type": "yesno",
+      "text": "Do you have a primary PhD mentor at Brooklyn College?",
+      "required": true,
+      "show_if": "role = Doctoral student"
+    },
+    {
+      "id": "bc_mentor",
+      "type": "text",
+      "text": "What is your mentor's name?",
+      "required": true,
+      "show_if": "has_bc_mentor = Yes"
+    },
+    {
+      "id": "gc_program",
+      "type": "choice",
+      "text": "Are you a doctoral student in the Psychology or Neuroscience programs at the Graduate Center?",
       "options": [
         "Yes",
-        "No",
-        "Unsure [explain: Explain your situation here]"
+        "No [explain: Which program are you in?]"
       ],
       "required": true,
       "show_if": "role = Doctoral student"
     },
     {
-      "id": "also_adjunct",
-      "type": "yesno",
-      "text": "Would you like to also teach as an Adjunct?",
-      "help": "If you are on a student line, you can teach additional courses as an Adjunct.",
-      "show_if": "role = Doctoral student and student_line != No"
+      "id": "doctoral_info",
+      "type": "info",
+      "text": "Teaching as a doctoral student",
+      "help": "Most doctoral students teach lab sections for **PSYC 3400** (Statistical Methods in Psychological Research) or **PSYC 3450W** (Experimental Psychology). As a general guide:\n\n**New to teaching with us:** you will usually be assigned statistics lab sections (PSYC 3400).\n\n**More experienced:** you will usually get a mix of statistics and experimental psychology lab sections.\n\n**Senior doctoral students:** you may request to teach regular courses.\n\nDoctoral students come in on different funding packages with different teaching obligations. Before asking to teach courses beyond your obligation as an adjunct (paid at the adjunct rate), please check with your doctoral advisor that it is a good idea for you.",
+      "show_if": "role = Doctoral student"
+    },
+    {
+      "id": "funding",
+      "type": "choice",
+      "text": "What funding package do you have?",
+      "help": "If you have questions about your workload obligation under your funding package, please consult with your doctoral advisor.",
+      "options": [
+        "Grad B (Brooklyn College)",
+        "Graduate Center Fellowship",
+        "No funding package",
+        "Other [explain: Please describe your funding package]"
+      ],
+      "required": true,
+      "show_if": "role = Doctoral student"
     },
     {
       "id": "fall_heading",
@@ -61,7 +115,22 @@
       "id": "teach_fall",
       "type": "yesno",
       "text": "Do you anticipate teaching during the Fall 2027 semester?",
-      "required": true
+      "required": true,
+      "show_if": "role = Faculty"
+    },
+    {
+      "id": "teach_fall_adjunct",
+      "type": "yesno",
+      "text": "Would you like to be considered for a teaching appointment during the Fall 2027 semester?",
+      "required": true,
+      "show_if": "role = Adjunct instructor"
+    },
+    {
+      "id": "teach_fall_obligation",
+      "type": "yesno",
+      "text": "Do you need to teach during the Fall 2027 semester to meet a workload obligation for your funding package?",
+      "required": true,
+      "show_if": "role = Doctoral student"
     },
     {
       "id": "credit_sources",
@@ -96,25 +165,88 @@
       "show_if": "role = Faculty"
     },
     {
-      "id": "fall_credits",
-      "type": "number",
-      "text": "How many workload credits would you like to get from teaching during the Fall 2027 semester?",
-      "help": "One course is usually 3 credits. The maximum is 9 credits if Brooklyn College is your primary teaching appointment.",
+      "id": "fall_hours",
+      "type": "choice",
+      "text": "How many teaching hours would you like during the Fall 2027 semester?",
+      "help": "One course is usually 3 hours. The maximum is 9 hours if Brooklyn College is your primary teaching appointment.",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
       "required": true,
-      "show_if": "role = Adjunct instructor and teach_fall = Yes or role = Doctoral student and teach_fall = Yes",
+      "show_if": "teach_fall_adjunct = Yes",
       "settings": {
-        "min": "0",
-        "max": "9",
-        "step": "1",
-        "slider": "yes",
-        "unit": "credits"
+        "dropdown": "yes"
+      }
+    },
+    {
+      "id": "other_bc",
+      "type": "yesno",
+      "text": "During the Fall 2027 semester, do you expect to teach in another department at Brooklyn College?",
+      "required": true,
+      "show_if": "teach_fall_adjunct = Yes"
+    },
+    {
+      "id": "other_bc_hours",
+      "type": "choice",
+      "text": "How many hours do you expect to teach in that department?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "required": true,
+      "show_if": "other_bc = Yes",
+      "settings": {
+        "dropdown": "yes"
+      }
+    },
+    {
+      "id": "other_cuny",
+      "type": "yesno",
+      "text": "During the Fall 2027 semester, do you expect to teach at another CUNY college?",
+      "required": true,
+      "show_if": "teach_fall_adjunct = Yes"
+    },
+    {
+      "id": "other_cuny_hours",
+      "type": "choice",
+      "text": "How many hours do you expect to teach at the other college?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "required": true,
+      "show_if": "other_cuny = Yes",
+      "settings": {
+        "dropdown": "yes"
       }
     },
     {
       "id": "modality",
       "type": "choice",
       "text": "For the Fall 2027 semester, what is your preferred teaching modality?",
-      "help": "We are moving the majority of courses in person, and online courses are expected to have an in-person final exam.\n\n**Faculty:** the college rule still applies: at least 1 course per semester must be in person unless you have an HR waiver.\n\n**Adjunct instructors and doctoral students:** there may be opportunities to teach online if you have training or experience in that modality.",
+      "help": "We are moving the majority of courses in person, and the college rule still applies: at least 1 course per semester must be in person unless you have an HR waiver. Online courses are expected to have an in-person final exam.",
       "options": [
         "All in-person",
         "A mix of in-person and online",
@@ -124,17 +256,30 @@
       "show_if": "teach_fall = Yes"
     },
     {
+      "id": "modality_nonfaculty",
+      "type": "choice",
+      "text": "For the Fall 2027 semester, what is your preferred teaching modality?",
+      "help": "We are moving the majority of courses in person, and online courses are expected to have an in-person final exam. There may be opportunities to teach online if you have training or experience in that modality.",
+      "options": [
+        "All in-person",
+        "A mix of in-person and online",
+        "Prefer online"
+      ],
+      "required": true,
+      "show_if": "teach_fall_adjunct = Yes or teach_fall_obligation = Yes"
+    },
+    {
       "id": "online_experience",
       "type": "longtext",
       "text": "What training and/or experience do you have teaching online courses?",
-      "show_if": "role = Adjunct instructor and modality != All in-person or role = Doctoral student and modality != All in-person"
+      "show_if": "modality_nonfaculty != All in-person"
     },
     {
       "id": "exam_info",
       "type": "info",
       "text": "Final exams for online courses",
       "help": "All online courses have an in-person final exam.\n\nOnline synchronous final exams are held during the time slot that goes with your bell code (e.g., EW6).\n\nIf you want to teach an online asynchronous course, tell us below when during finals week you are available to hold the exam ([academic calendar](https://www.brooklyn.edu/registrar/academic-calendars/)). Scheduling sets the exact day and time, but we can request your preferred slot. The late afternoon and evening slots are generally easier to book.",
-      "show_if": "modality != All in-person"
+      "show_if": "modality != All in-person or modality_nonfaculty != All in-person"
     },
     {
       "id": "exam_slots",
@@ -148,7 +293,7 @@
         "6:00–8:00 pm",
         "8:30–10:30 pm"
       ],
-      "show_if": "modality != All in-person"
+      "show_if": "modality != All in-person or modality_nonfaculty != All in-person"
     },
     {
       "id": "courses",
@@ -156,12 +301,45 @@
       "text": "For the Fall 2027 semester, which classes do you want to teach?",
       "help": "Pick your classes in order of preference, and add any notes beside each one (e.g., jumbo section, multiple sections, master's class, doctoral class). Add as many as you like.",
       "required": true,
-      "show_if": "teach_fall = Yes",
+      "show_if": "teach_fall = Yes or teach_fall_adjunct = Yes",
       "settings": {
         "levels": "ug,grad",
         "max": "7",
         "notes": "yes"
       }
+    },
+    {
+      "id": "lab_assignment",
+      "type": "choice",
+      "text": "Which teaching assignment would you prefer for Fall 2027?",
+      "options": [
+        "2 statistics lab sections (PSYC 3400)",
+        "1 experimental psychology lab section (PSYC 3450W)",
+        "I would like to be considered for a regular course",
+        "No preference"
+      ],
+      "required": true,
+      "show_if": "teach_fall_obligation = Yes"
+    },
+    {
+      "id": "doctoral_courses",
+      "type": "courses",
+      "text": "Which courses would you like to be considered for?",
+      "help": "Pick your classes in order of preference, and add any notes beside each one.",
+      "required": true,
+      "show_if": "lab_assignment = I would like to be considered for a regular course",
+      "settings": {
+        "levels": "ug,grad",
+        "max": "5",
+        "notes": "yes"
+      }
+    },
+    {
+      "id": "lab_schedule_note",
+      "type": "info",
+      "text": "Scheduling lab sections around your doctoral courses",
+      "help": "If you are assigned a statistics or experimental psychology lab, we will work with you to schedule it at a time that doesn't conflict with your doctoral courses. We can usually do this once you know your doctoral course schedule. In the meantime, use the bell codes below to show your general time preferences.",
+      "show_if": "teach_fall_obligation = Yes"
     },
     {
       "id": "bell_codes",
@@ -202,14 +380,180 @@
         "ER8: Thu, 8:00–10:45 pm (one evening a week)",
         "EF8: Fri, 8:00–10:45 pm (one evening a week)"
       ],
-      "show_if": "teach_fall = Yes"
+      "show_if": "teach_fall = Yes or teach_fall_adjunct = Yes or teach_fall_obligation = Yes"
     },
     {
       "id": "bell_other",
       "type": "text",
       "text": "Do you prefer any other bell codes?",
       "help": "See the [full list of Fall and Spring bell codes](https://employees.brooklyn.edu/base/fall-and-spring-bell-codes/) and type the codes, separated by commas (e.g., M3, TY9).",
-      "show_if": "teach_fall = Yes"
+      "show_if": "teach_fall = Yes or teach_fall_adjunct = Yes or teach_fall_obligation = Yes"
+    },
+    {
+      "id": "also_adjunct",
+      "type": "yesno",
+      "text": "Would you also like to be considered for teaching as an adjunct instructor?",
+      "required": true,
+      "show_if": "role = Doctoral student"
+    },
+    {
+      "id": "advisor_permission",
+      "type": "yesno",
+      "text": "Do you have permission from your doctoral advisor to teach as an adjunct?",
+      "required": true,
+      "show_if": "also_adjunct = Yes"
+    },
+    {
+      "id": "adjunct_hours",
+      "type": "choice",
+      "text": "How many adjunct teaching hours would you like during the Fall 2027 semester?",
+      "help": "One course is usually 3 hours.",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "required": true,
+      "show_if": "also_adjunct = Yes",
+      "settings": {
+        "dropdown": "yes"
+      }
+    },
+    {
+      "id": "adjunct_courses",
+      "type": "courses",
+      "text": "Which courses would you like to teach as an adjunct?",
+      "help": "Pick your classes in order of preference, and add any notes beside each one.",
+      "required": true,
+      "show_if": "also_adjunct = Yes",
+      "settings": {
+        "levels": "ug,grad",
+        "max": "5",
+        "notes": "yes"
+      }
+    },
+    {
+      "id": "adjunct_modality",
+      "type": "choice",
+      "text": "For the Fall 2027 semester, what is your preferred teaching modality?",
+      "help": "We are moving the majority of courses in person, and online courses are expected to have an in-person final exam. There may be opportunities to teach online if you have training or experience in that modality.",
+      "options": [
+        "All in-person",
+        "A mix of in-person and online",
+        "Prefer online"
+      ],
+      "required": true,
+      "show_if": "also_adjunct = Yes and teach_fall_obligation = No"
+    },
+    {
+      "id": "adjunct_bell_codes",
+      "type": "bellcodes",
+      "text": "For the Fall 2027 semester, which bell codes work for you?",
+      "help": "Mark each time that works for you as **Available**, or **Preferred** for the times you like best. Leave the rest blank.",
+      "options": [
+        "# 3-hour courses meeting 2 days a week",
+        "MW8: Mon & Wed, 8:00–9:15 am",
+        "MW9: Mon & Wed, 9:30–10:45 am",
+        "MW11: Mon & Wed, 11:00 am–12:15 pm",
+        "MW12: Mon & Wed, 12:50–2:05 pm",
+        "MW2: Mon & Wed, 2:15–3:30 pm",
+        "MW3: Mon & Wed, 3:40–4:55 pm",
+        "MW5: Mon & Wed, 5:05–6:20 pm",
+        "TR8: Tue & Thu, 8:00–9:15 am",
+        "TR9: Tue & Thu, 9:30–10:45 am",
+        "TR11: Tue & Thu, 11:00 am–12:15 pm",
+        "TR2: Tue & Thu, 2:15–3:30 pm",
+        "TR3: Tue & Thu, 3:40–4:55 pm",
+        "TR5: Tue & Thu, 5:05–6:20 pm",
+        "TF8: Tue & Fri, 8:00–9:15 am",
+        "TF9: Tue & Fri, 9:30–10:45 am",
+        "TF11: Tue & Fri, 11:00 am–12:15 pm",
+        "# 3-hour evening courses",
+        "EMW6: Mon & Wed, 6:30–7:45 pm",
+        "EMW8: Mon & Wed, 8:00–9:15 pm",
+        "ETR6: Tue & Thu, 6:30–7:45 pm",
+        "ETR8: Tue & Thu, 8:00–9:15 pm",
+        "EM6: Mon, 6:30–9:15 pm (one evening a week)",
+        "ET6: Tue, 6:30–9:15 pm (one evening a week)",
+        "EW6: Wed, 6:30–9:15 pm (one evening a week)",
+        "ER6: Thu, 6:30–9:15 pm (one evening a week)",
+        "EF6: Fri, 6:30–9:15 pm (one evening a week)",
+        "EM8: Mon, 8:00–10:45 pm (one evening a week)",
+        "ET8: Tue, 8:00–10:45 pm (one evening a week)",
+        "EW8: Wed, 8:00–10:45 pm (one evening a week)",
+        "ER8: Thu, 8:00–10:45 pm (one evening a week)",
+        "EF8: Fri, 8:00–10:45 pm (one evening a week)"
+      ],
+      "show_if": "also_adjunct = Yes and teach_fall_obligation = No"
+    },
+    {
+      "id": "adjunct_bell_other",
+      "type": "text",
+      "text": "Do you prefer any other bell codes?",
+      "help": "See the [full list of Fall and Spring bell codes](https://employees.brooklyn.edu/base/fall-and-spring-bell-codes/) and type the codes, separated by commas (e.g., M3, TY9).",
+      "show_if": "also_adjunct = Yes and teach_fall_obligation = No"
+    },
+    {
+      "id": "doc_other_bc",
+      "type": "yesno",
+      "text": "During the Fall 2027 semester, do you expect to teach in another department at Brooklyn College?",
+      "required": true,
+      "show_if": "role = Doctoral student"
+    },
+    {
+      "id": "doc_other_bc_hours",
+      "type": "choice",
+      "text": "How many hours do you expect to teach in that department?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "required": true,
+      "show_if": "doc_other_bc = Yes",
+      "settings": {
+        "dropdown": "yes"
+      }
+    },
+    {
+      "id": "doc_other_cuny",
+      "type": "yesno",
+      "text": "During the Fall 2027 semester, do you expect to teach at another CUNY college?",
+      "required": true,
+      "show_if": "role = Doctoral student"
+    },
+    {
+      "id": "doc_other_cuny_hours",
+      "type": "choice",
+      "text": "How many hours do you expect to teach at the other college?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "required": true,
+      "show_if": "doc_other_cuny = Yes",
+      "settings": {
+        "dropdown": "yes"
+      }
     },
     {
       "id": "summer_heading",

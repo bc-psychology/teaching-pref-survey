@@ -141,6 +141,8 @@ table.numbers tr.total th, table.numbers tr.total td { font-weight: 700; border-
 .cell.available { background: var(--avail); border-color: #9fcfb3; }
 .cell.preferred { background: var(--pref); color: var(--pref-ink); border-color: var(--pref); }
 .avail-notes { margin-top: 0.6rem; }
+.choice-select { width: auto; min-width: 10rem; max-width: 100%; }
+.dropdown .explain { margin-top: 0.5rem; }
 
 .bell-heading { font-size: 0.95rem; margin: 1rem 0 0.4rem; }
 .bell-heading:first-child { margin-top: 0; }
