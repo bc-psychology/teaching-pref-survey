@@ -1,4 +1,4 @@
-import { availabilityBlocks, availabilityDays, blockLabel, cellKey, DAY_NAMES, setting } from "./logic";
+import { availabilityBlocks, availabilityDays, bellOptions, blockLabel, cellKey, DAY_NAMES, setting } from "./logic";
 import type { AnswerValue, AvailabilityAnswer, ChoiceAnswer, CourseAnswer, Question, Survey } from "./types";
 
 /** An answer in plain words, for the confirmation page. */
@@ -47,6 +47,16 @@ export function answerSummary(survey: Survey, q: Question, v: AnswerValue | unde
         });
         if (parts.length) lines.push(`${DAY_NAMES[d] ?? d}: ${parts.join(", ")}`);
       }
+      if (a.notes?.trim()) lines.push(`Notes: ${a.notes.trim()}`);
+      return lines;
+    }
+    case "bellcodes": {
+      const a = v as AvailabilityAnswer;
+      const label = new Map(bellOptions(q).flatMap((o) => ("code" in o ? [[o.code, o.label] as const] : [])));
+      const name = (c: string) => (label.get(c) ? `${c} (${label.get(c)})` : c);
+      const lines: string[] = [];
+      if (a.preferred.length) lines.push(`Preferred: ${a.preferred.map(name).join(", ")}`);
+      if (a.available.length) lines.push(`Available: ${a.available.map(name).join(", ")}`);
       if (a.notes?.trim()) lines.push(`Notes: ${a.notes.trim()}`);
       return lines;
     }

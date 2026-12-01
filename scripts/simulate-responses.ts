@@ -13,7 +13,7 @@
  */
 import { readFileSync } from "node:fs";
 import * as XLSX from "xlsx";
-import { answerProblems, availabilityBlocks, availabilityDays, cellKey, optionLabels, setting, surveyFromJson, visibleQuestions } from "../src/survey/logic";
+import { answerProblems, availabilityBlocks, availabilityDays, bellCodes, cellKey, optionLabels, setting, surveyFromJson, visibleQuestions } from "../src/survey/logic";
 import type { Answers, AvailabilityAnswer, ChoiceAnswer, CourseAnswer, Question, Survey } from "../src/survey/types";
 
 const args = process.argv.slice(2);
@@ -186,6 +186,13 @@ function answerFor(q: Question, p: Person, isStudent: boolean, mine: string[], o
       if (!available.length && !preferred.length) available.push(cellKey(myDays[0] ?? "M", blocks[0]));
       const ans: AvailabilityAnswer = { available, preferred };
       if (chance(0.2)) ans.notes = pick(["Mornings work best.", "I pick up my kids at 3 on Tuesdays.", "Flexible on Fridays.", "Not before 9:30."]);
+      return ans;
+    }
+    case "bellcodes": {
+      const chosen = pickSome(bellCodes(q), between(0, 5));
+      if (!chosen.length) return undefined;
+      const preferred = chosen.filter(() => chance(0.3));
+      const ans: AvailabilityAnswer = { available: chosen.filter((c) => !preferred.includes(c)), preferred };
       return ans;
     }
     case "longtext":

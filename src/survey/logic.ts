@@ -157,6 +157,35 @@ export function cellKey(day: string, block: string): string {
   return `${day} ${block}`;
 }
 
+// ---------- Bell codes ----------
+
+export type BellOption = { heading: string } | { code: string; label: string };
+
+/** "MW9: Mon & Wed, 9:30–10:45 am" → code + label; "# Evening courses" → a heading. */
+export function parseBellOption(line: string): BellOption {
+  const t = line.trim();
+  if (t.startsWith("#")) return { heading: t.replace(/^#+\s*/, "") };
+  const i = t.indexOf(":");
+  return i > 0 ? { code: t.slice(0, i).trim(), label: t.slice(i + 1).trim() } : { code: t, label: "" };
+}
+
+export function bellOptions(q: Question): BellOption[] {
+  return (q.options ?? []).map(parseBellOption);
+}
+
+/** The bell codes a question offers, in order. */
+export function bellCodes(q: Question): string[] {
+  return bellOptions(q).flatMap((o) => ("code" in o ? [o.code] : []));
+}
+
+/** The addresses in an email answer ("a@x.edu; b@y.com"). */
+export function emailList(v: string): string[] {
+  return v
+    .split(/[;,]/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 // ---------- Conditions (show_if) ----------
 
 interface Comparison {
@@ -238,7 +267,7 @@ export function isEmpty(q: Question, v: AnswerValue | undefined): boolean {
   if (typeof v === "string") return v.trim() === "";
   if (typeof v === "number") return false;
   if (Array.isArray(v)) return v.filter((x) => ("code" in x ? !!(x as CourseAnswer).code : true)).length === 0;
-  if (q.type === "availability") {
+  if (q.type === "availability" || q.type === "bellcodes") {
     const a = v as AvailabilityAnswer;
     return a.available.length + a.preferred.length === 0 && !(a.notes ?? "").trim();
   }
@@ -252,7 +281,10 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export function answerProblem(q: Question, v: AnswerValue | undefined): string | null {
   if (q.type === "info") return null;
   if (isEmpty(q, v)) return q.required ? "Please answer this question." : null;
-  if (q.type === "email" && typeof v === "string" && !EMAIL_RE.test(v.trim())) return "Please enter a full email address.";
+  if (q.type === "email" && typeof v === "string") {
+    const bad = emailList(v).find((e) => !EMAIL_RE.test(e));
+    if (bad !== undefined) return `"${bad}" is not a full email address. Separate several addresses with semicolons.`;
+  }
   if (q.type === "choice" || q.type === "checkboxes") {
     const list = Array.isArray(v) ? (v as ChoiceAnswer[]) : [v as ChoiceAnswer];
     const opts = (q.options ?? []).map(parseOption);
@@ -348,6 +380,13 @@ export function checkSurvey(s: Survey): SurveyIssue[] {
     if (q.type === "availability") {
       for (const b of availabilityBlocks(q)) if (!parseBlock(b)) err(where, `Time block "${b}" should look like 08:00-09:15.`);
       for (const d of availabilityDays(q)) if (!DAY_NAMES[d]) err(where, `Unknown day "${d}". Days: ${Object.keys(DAY_NAMES).join(", ")}.`);
+    }
+    if (q.type === "bellcodes") {
+      const codes = bellCodes(q);
+      if (!codes.length) err(where, "This type needs options (one bell code per line).");
+      const dup = codes.find((c, i) => codes.indexOf(c) !== i);
+      if (dup) err(where, `Bell code ${dup} is listed twice.`);
+      for (const c of codes) if (!/^[A-Za-z0-9]+$/.test(c)) err(where, `"${c}" does not look like a bell code (letters and digits, then a colon and the description).`);
     }
     if (q.type === "courses") {
       const levels = (setting(q, "levels") ?? "ug,grad").split(/[,\s]+/).filter(Boolean);

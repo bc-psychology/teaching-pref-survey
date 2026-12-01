@@ -31,6 +31,7 @@ const TYPE_DEFAULTS: Partial<Record<QuestionType, Partial<Question>>> = {
   numbers: { options: ["Row 1", "Row 2"], settings: { min: "0", max: "10", step: "1", total: "yes" } },
   courses: { settings: { levels: "ug,grad", max: "7", notes: "yes" } },
   availability: { settings: { days: "M,T,W,Th,F", notes: "yes" } },
+  bellcodes: { options: ["# Heading", "MW9: Mon & Wed, 9:30–10:45 am", "TR9: Tue & Thu, 9:30–10:45 am"] },
 };
 
 function blankSurvey(courses: Course[]): Survey {
@@ -386,6 +387,7 @@ function QuestionFields({ q, update, earlier }: { q: Question; update: (p: Parti
     numbers: "Rows (one per line)",
     number: "Label beside the number (optional, first line only)",
     availability: "Time blocks (one per line, e.g. 08:00-09:15; blank = the standard blocks)",
+    bellcodes: "Bell codes (one per line as CODE: description, e.g. MW9: Mon & Wed, 9:30–10:45 am; # starts a heading)",
   };
   const conditionable = earlier.filter((x) => x.type === "yesno" || x.type === "choice" || x.type === "checkboxes");
   return (

@@ -1,5 +1,5 @@
 import * as XLSX from "xlsx";
-import { availabilityBlocks, availabilityDays, cellKey, optionLabels, setting } from "./logic";
+import { availabilityBlocks, availabilityDays, bellCodes, cellKey, emailList, flag, optionLabels, setting } from "./logic";
 import type { AvailabilityAnswer, ChoiceAnswer, CourseAnswer, ResponseFile, Survey } from "./types";
 
 export function readResponse(data: unknown): ResponseFile {
@@ -66,6 +66,17 @@ export function responsesTable(survey: Survey, responses: ResponseFile[]): (stri
         cols.push({ header: `${q.id} notes`, get: (r) => (a(r) as AvailabilityAnswer | undefined)?.notes ?? "" });
         break;
       }
+      case "bellcodes":
+        for (const code of bellCodes(q))
+          cols.push({
+            header: `${q.id} ${code}`,
+            get: (r) => {
+              const v = a(r) as AvailabilityAnswer | undefined;
+              return v?.preferred.includes(code) ? "preferred" : v?.available.includes(code) ? "available" : "";
+            },
+          });
+        if (flag(q, "notes", false)) cols.push({ header: `${q.id} notes`, get: (r) => (a(r) as AvailabilityAnswer | undefined)?.notes ?? "" });
+        break;
       case "number":
         cols.push({ header: q.id, get: (r) => (a(r) as number | undefined) ?? "" });
         break;
@@ -89,7 +100,7 @@ export function responsesToXlsxBytes(survey: Survey, responses: ResponseFile[]):
 export function respondentKey(r: ResponseFile): string {
   if (r.person_id) return `person:${r.person_id}`;
   if (r.token) return `token:${r.token}`;
-  const email = typeof r.answers.email === "string" ? r.answers.email.trim().toLowerCase() : "";
+  const email = typeof r.answers.email === "string" ? (emailList(r.answers.email)[0] ?? "").toLowerCase() : "";
   return email ? `email:${email}` : `file:${r.submitted_at}`;
 }
 

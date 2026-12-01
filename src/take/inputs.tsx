@@ -2,6 +2,7 @@ import { useId, useRef, useState, type PointerEvent as ReactPointerEvent } from 
 import {
   availabilityBlocks,
   availabilityDays,
+  bellOptions,
   blockLabel,
   cellKey,
   DAY_NAMES,
@@ -66,6 +67,7 @@ export function QuestionView({
         {q.type === "numbers" && <Numbers {...props} />}
         {q.type === "courses" && <Courses {...props} />}
         {q.type === "availability" && <Availability {...props} />}
+        {q.type === "bellcodes" && <BellCodes {...props} />}
       </div>
       {problem && (
         <p className="problem" role="alert">
@@ -80,7 +82,8 @@ function TextInput({ value, onChange, labelId, email }: InputProps<string> & { e
   return (
     <input
       className="text"
-      type={email ? "email" : "text"}
+      type="text"
+      inputMode={email ? "email" : undefined}
       autoComplete={email ? "email" : undefined}
       aria-labelledby={labelId}
       value={value ?? ""}
@@ -530,6 +533,72 @@ function Availability({ q, value, onChange }: InputProps<AvailabilityAnswer>) {
           className="avail-notes"
           placeholder="Anything else about your availability? (optional)"
           aria-label="Notes about your availability"
+          value={a.notes ?? ""}
+          onChange={(e) => commit({ ...a, notes: e.target.value || undefined })}
+        />
+      )}
+    </div>
+  );
+}
+
+/** A list of bell codes; each row can be marked Available or Preferred (click again to clear). */
+function BellCodes({ q, value, onChange }: InputProps<AvailabilityAnswer>) {
+  const opts = bellOptions(q);
+  const order = opts.flatMap((o) => ("code" in o ? [o.code] : []));
+  const a: AvailabilityAnswer = value ?? { available: [], preferred: [] };
+  const stateOf = (c: string): Mode | "" => (a.preferred.includes(c) ? "preferred" : a.available.includes(c) ? "available" : "");
+  const commit = (next: AvailabilityAnswer) =>
+    onChange(next.available.length || next.preferred.length || next.notes ? next : undefined);
+  const set = (code: string, mode: Mode) => {
+    const to = stateOf(code) === mode ? "" : mode;
+    const avail = a.available.filter((c) => c !== code);
+    const pref = a.preferred.filter((c) => c !== code);
+    if (to === "available") avail.push(code);
+    if (to === "preferred") pref.push(code);
+    const sort = (l: string[]) => order.filter((c) => l.includes(c));
+    commit({ available: sort(avail), preferred: sort(pref), ...(a.notes ? { notes: a.notes } : {}) });
+  };
+  const marked = a.available.length + a.preferred.length;
+  return (
+    <div className="bellcodes">
+      {opts.map((o, i) =>
+        "heading" in o ? (
+          <h3 key={`h${i}`} className="bell-heading">
+            {o.heading}
+          </h3>
+        ) : (
+          <div key={o.code} className={`bell-row ${stateOf(o.code)}`}>
+            <span className="bell-label">
+              <strong className="bell-code">{o.code}</strong>
+              {o.label && <span className="bell-desc">{o.label}</span>}
+            </span>
+            <span className="segmented small" role="group" aria-label={`${o.code} ${o.label}`}>
+              {(["available", "preferred"] as Mode[]).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  className={stateOf(o.code) === m ? `on ${m}` : ""}
+                  aria-pressed={stateOf(o.code) === m}
+                  onClick={() => set(o.code, m)}
+                >
+                  {m === "available" ? "Available" : "★ Preferred"}
+                </button>
+              ))}
+            </span>
+          </div>
+        ),
+      )}
+      <p className="muted small" aria-live="polite">
+        {marked === 0
+          ? "Nothing marked yet. Click Available or Preferred beside each time that works for you; click again to clear."
+          : `${marked} marked${a.preferred.length ? `, ${a.preferred.length} preferred` : ""}.`}
+      </p>
+      {flag(q, "notes", false) && (
+        <textarea
+          rows={2}
+          className="avail-notes"
+          placeholder="Anything else about these times? (optional)"
+          aria-label="Notes about these times"
           value={a.notes ?? ""}
           onChange={(e) => commit({ ...a, notes: e.target.value || undefined })}
         />

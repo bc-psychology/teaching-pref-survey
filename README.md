@@ -69,7 +69,7 @@ Question types:
 | Type | What respondents see | Options | Settings |
 |---|---|---|---|
 | `info` | Text only (heading + `help`) | | |
-| `text`, `longtext`, `email` | A line, a paragraph box, an email box | | |
+| `text`, `longtext`, `email` | A line, a paragraph box, an email box (several addresses separated by `;` are allowed) | | |
 | `yesno` | Yes / No buttons | | |
 | `choice` | Pick one | the choices; `Unsure [explain: Tell us more]` asks for details | |
 | `checkboxes` | Pick any | the choices; `[explain]` works too | |
@@ -77,6 +77,7 @@ Question types:
 | `numbers` | One number per row, with a total | the row labels | `min`, `max`, `step`, `total`, `unit` |
 | `courses` | Ranked course dropdowns with a note each | | `levels` (`ug`, `grad`, `ug,grad`), `max`, `notes` |
 | `availability` | A days × time-blocks grid; click or drag to mark Available or Preferred | time blocks (`08:00-09:15`); blank = the standard blocks | `days` (`M,T,W,Th,F,Sa,Su`), `notes` |
+| `bellcodes` | A list of bell codes; mark each Available or Preferred | one per code as `MW9: Mon & Wed, 9:30–10:45 am`; a line starting with `#` is a heading | `notes` |
 
 Text in `intro`, `help` and `thanks` may use a blank line for a new paragraph, `**bold**` and
 `[link text](https://…)`. No HTML.
@@ -99,6 +100,7 @@ with `answers` keyed by question id. Answers to questions that were hidden are d
 | `numbers` | `{ "Teaching at Brooklyn College": 6, … }` |
 | `courses` | `[{ "code": "PSYC 3400", "note": "jumbo" }, …]` in order of preference |
 | `availability` | `{ "available": ["M 08:00-09:15", …], "preferred": ["W 18:30-19:45"], "notes": "…" }` |
+| `bellcodes` | `{ "available": ["MW9", …], "preferred": ["TR11"] }` |
 
 ## Course list
 

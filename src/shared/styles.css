@@ -142,6 +142,21 @@ table.numbers tr.total th, table.numbers tr.total td { font-weight: 700; border-
 .cell.preferred { background: var(--pref); color: var(--pref-ink); border-color: var(--pref); }
 .avail-notes { margin-top: 0.6rem; }
 
+.bell-heading { font-size: 0.95rem; margin: 1rem 0 0.4rem; }
+.bell-heading:first-child { margin-top: 0; }
+.bell-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 1rem;
+  padding: 0.35rem 0.6rem; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 0.3rem;
+}
+.bell-row.available { background: var(--avail); border-color: #9fcfb3; }
+.bell-row.preferred { background: var(--ok-soft); border-color: var(--pref); }
+.bell-label { display: flex; flex-wrap: wrap; gap: 0 0.6rem; align-items: baseline; }
+.bell-code { min-width: 3.4rem; font-variant-numeric: tabular-nums; }
+.segmented button { border: 0; border-right: 1px solid #b9c1ce; background: none; padding: 0.3rem 0.8rem; font: inherit; font-size: 0.9rem; cursor: pointer; color: var(--ink); }
+.segmented button:last-child { border-right: 0; }
+.segmented button.on.available { background: var(--avail); color: var(--avail-ink); font-weight: 600; }
+.segmented button.on.preferred { background: var(--pref); color: var(--pref-ink); font-weight: 600; }
+
 .submit-bar {
   position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; justify-content: flex-end;
   background: #fffffff0; border: 1px solid var(--line); border-radius: var(--radius); padding: 0.75rem 1rem; backdrop-filter: blur(4px);

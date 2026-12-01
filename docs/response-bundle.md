@@ -61,7 +61,7 @@ answers, keep a clone of that repo and `git pull` it. In the builder, open the s
 
 | Type | Value | Example |
 |---|---|---|
-| `text`, `longtext`, `email` | string | `"Rosa Rossi"` |
+| `text`, `longtext`, `email` | string (`email` may hold several addresses separated by `;`, the first one given first) | `"Rosa Rossi"` |
 | `yesno` | `"Yes"` or `"No"` | `"Yes"` |
 | `choice` | `{ value, explain? }` (`explain` when the option asks for one) | `{ "value": "Unsure", "explain": "…" }` |
 | `checkboxes` | array of `{ value, explain? }` | `[{ "value": "1:00–3:00 pm" }]` |
@@ -70,7 +70,9 @@ answers, keep a clone of that repo and `git pull` it. In the builder, open the s
 | `courses` | array of `{ code, note? }` in rank order (first = most wanted); `code` is from the survey's course list | `[{ "code": "PSYC 3110", "note": "…" }]` |
 | `availability` | `{ available: [], preferred: [], notes? }`; each cell is `"<day> <HH:MM-HH:MM>"`, days `M T W Th F Sa Su` | `{ "available": ["M 09:30-10:45"], "preferred": ["T 11:00-12:15"] }` |
 
-A cell is in `available` or `preferred`, never both. Unlisted cells are not available.
+| `bellcodes` | `{ available: [], preferred: [], notes? }` with bell codes from the question's options | `{ "available": ["MW9"], "preferred": ["TR11", "EMW6"] }` |
+
+A cell or bell code is in `available` or `preferred`, never both. Unlisted ones are not available.
 
 ## Course codes
 

@@ -113,6 +113,44 @@ describe("answering the adjunct survey", () => {
   });
 });
 
+describe("the Summer and Fall 2027 survey", () => {
+  const s = load("teaching-2027-summer-fall");
+  const ids = (a: Answers) => visibleQuestions(s, a).map((q) => q.id);
+  it("follows the role", () => {
+    const fac = ids({ role: { value: "Faculty" }, teach_fall: "Yes" });
+    expect(fac).toContain("workload_target");
+    expect(fac).not.toContain("fall_credits");
+    const adj = ids({ role: { value: "Adjunct instructor" }, teach_fall: "Yes" });
+    expect(adj).toContain("fall_credits");
+    expect(adj).not.toContain("workload_target");
+    expect(adj).not.toContain("student_line");
+    expect(ids({ role: { value: "Doctoral student" } })).toContain("student_line");
+  });
+  it("asks about each summer session ticked", () => {
+    const a = ids({ teach_summer: "Yes", summer_sessions: [{ value: "Summer Session 2" }] });
+    expect(a).toContain("summer2_courses");
+    expect(a).not.toContain("summer1_courses");
+  });
+  it("accepts several emails separated by semicolons", () => {
+    expect(answerProblems(s, { email: "a@brooklyn.cuny.edu; b@gmail.com" }).email).toBeUndefined();
+    expect(answerProblems(s, { email: "a@brooklyn.cuny.edu; nope" }).email).toMatch(/"nope"/);
+  });
+  it("keeps bell codes in a spreadsheet row and a summary", () => {
+    const bell = s.questions.find((q) => q.id === "bell_codes")!;
+    const v = { available: ["MW9"], preferred: ["TR11", "EMW6"] };
+    const r: ResponseFile = { format: "tps-response", survey_id: s.id, survey_version: 1, submitted_at: "2026-12-01T00:00:00Z", answers: { teach_fall: "Yes", bell_codes: v } };
+    const [head, row] = responsesTable(s, [r]);
+    expect(row[head.indexOf("bell_codes MW9")]).toBe("available");
+    expect(row[head.indexOf("bell_codes TR11")]).toBe("preferred");
+    expect(row[head.indexOf("bell_codes MW8")]).toBe("");
+    expect(answerSummary(s, bell, v)).toEqual([
+      "Preferred: TR11 (Tue & Thu, 11:00 am–12:15 pm), EMW6 (Mon & Wed, 6:30–7:45 pm)",
+      "Available: MW9 (Mon & Wed, 9:30–10:45 am)",
+    ]);
+    expect(cleanAnswers(s, { teach_fall: "Yes", bell_codes: { available: [], preferred: [] } })).toEqual({ teach_fall: "Yes" });
+  });
+});
+
 describe("looking at responses", () => {
   const s = load("faculty-2027-spring");
   const resp = (person_id: string, at: string, courses: string[], name = person_id): ResponseFile => ({

@@ -19,6 +19,7 @@ export const QUESTION_TYPES = [
   "numbers",
   "courses",
   "availability",
+  "bellcodes",
 ] as const;
 
 export type QuestionType = (typeof QUESTION_TYPES)[number];
@@ -28,7 +29,7 @@ export const TYPE_HELP: Record<QuestionType, { label: string; help: string }> = 
   info: { label: "Information text", help: "Text only, no answer. Blank lines start paragraphs; [link text](https://…) makes a link." },
   text: { label: "Short text", help: "One line of text." },
   longtext: { label: "Long text", help: "A paragraph box." },
-  email: { label: "Email", help: "One email address, checked for shape." },
+  email: { label: "Email", help: "One or more email addresses separated by semicolons, each checked for shape." },
   yesno: { label: "Yes / No", help: "Two buttons, Yes and No." },
   choice: {
     label: "Choose one",
@@ -47,6 +48,10 @@ export const TYPE_HELP: Record<QuestionType, { label: string; help: string }> = 
   availability: {
     label: "Days and times",
     help: "A grid of days and time blocks; people mark blocks Available or Preferred. Settings: days (e.g. M,T,W,Th,F,Sa,Su), notes (yes/no). The options are the time blocks, e.g. 08:00-09:15.",
+  },
+  bellcodes: {
+    label: "Bell codes",
+    help: "A list of bell codes; people mark each one Available or Preferred. One option per code, as CODE: description (e.g. MW9: Mon & Wed, 9:30–10:45 am). An option starting with # is a heading. Settings: notes (yes/no).",
   },
 };
 
@@ -111,8 +116,9 @@ export interface CourseAnswer {
   note?: string;
 }
 
+/** Also the answer to a bellcodes question, with bell codes ("MW9") in place of cells. */
 export interface AvailabilityAnswer {
-  /** Cells as "<day> <block>", e.g. "M 08:00-09:15". */
+  /** Cells as "<day> <block>", e.g. "M 08:00-09:15"; for bellcodes, the codes. */
   available: string[];
   preferred: string[];
   notes?: string;

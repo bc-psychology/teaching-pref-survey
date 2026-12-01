@@ -11,13 +11,14 @@
     {
       "id": "name",
       "type": "text",
-      "text": "What is your name?",
+      "text": "What is your name? (First Last)",
       "required": true
     },
     {
       "id": "email",
       "type": "email",
       "text": "What is your email?",
+      "help": "We use Brooklyn College email for official business, so please give your BC email if you have one (any email is fine if not). Add other emails separated by semicolons.",
       "required": true
     },
     {
@@ -80,6 +81,19 @@
         "total": "yes",
         "unit": "credits"
       }
+    },
+    {
+      "id": "workload_target",
+      "type": "choice",
+      "text": "With the credits you expect for Fall 2027, how will you stand relative to your workload obligation?",
+      "help": "Count your Fall 2027 credits from all sources above, together with what you have already earned or expect this academic year.",
+      "options": [
+        "On target",
+        "Over my obligation [explain: By about how many credits?]",
+        "Under my obligation [explain: By about how many credits?]",
+        "Not sure [explain: Tell us more]"
+      ],
+      "show_if": "role = Faculty"
     },
     {
       "id": "fall_credits",
@@ -150,22 +164,58 @@
       }
     },
     {
-      "id": "availability",
-      "type": "availability",
-      "text": "For the Fall 2027 semester, what days and times are you available to teach? Any preferred?",
-      "help": "Click or drag across the blocks when you can teach. Switch to **Preferred** to mark the times you like best. Classes are scheduled in the college's standard [bell code](https://employees.brooklyn.edu/base/fall-and-spring-bell-codes/) slots, so longer classes need several blocks in a row.",
-      "required": true,
-      "show_if": "teach_fall = Yes",
-      "settings": {
-        "days": "M,T,W,Th,F,Sa,Su",
-        "notes": "yes"
-      }
+      "id": "bell_codes",
+      "type": "bellcodes",
+      "text": "For the Fall 2027 semester, which bell codes work for you?",
+      "help": "Mark each time that works for you as **Available**, or **Preferred** for the times you like best. Leave the rest blank.",
+      "options": [
+        "# 3-hour courses meeting 2 days a week",
+        "MW8: Mon & Wed, 8:00–9:15 am",
+        "MW9: Mon & Wed, 9:30–10:45 am",
+        "MW11: Mon & Wed, 11:00 am–12:15 pm",
+        "MW12: Mon & Wed, 12:50–2:05 pm",
+        "MW2: Mon & Wed, 2:15–3:30 pm",
+        "MW3: Mon & Wed, 3:40–4:55 pm",
+        "MW5: Mon & Wed, 5:05–6:20 pm",
+        "TR8: Tue & Thu, 8:00–9:15 am",
+        "TR9: Tue & Thu, 9:30–10:45 am",
+        "TR11: Tue & Thu, 11:00 am–12:15 pm",
+        "TR2: Tue & Thu, 2:15–3:30 pm",
+        "TR3: Tue & Thu, 3:40–4:55 pm",
+        "TR5: Tue & Thu, 5:05–6:20 pm",
+        "TF8: Tue & Fri, 8:00–9:15 am",
+        "TF9: Tue & Fri, 9:30–10:45 am",
+        "TF11: Tue & Fri, 11:00 am–12:15 pm",
+        "# 3-hour evening courses",
+        "EMW6: Mon & Wed, 6:30–7:45 pm",
+        "EMW8: Mon & Wed, 8:00–9:15 pm",
+        "ETR6: Tue & Thu, 6:30–7:45 pm",
+        "ETR8: Tue & Thu, 8:00–9:15 pm",
+        "EM6: Mon, 6:30–9:15 pm (one evening a week)",
+        "ET6: Tue, 6:30–9:15 pm (one evening a week)",
+        "EW6: Wed, 6:30–9:15 pm (one evening a week)",
+        "ER6: Thu, 6:30–9:15 pm (one evening a week)",
+        "EF6: Fri, 6:30–9:15 pm (one evening a week)",
+        "EM8: Mon, 8:00–10:45 pm (one evening a week)",
+        "ET8: Tue, 8:00–10:45 pm (one evening a week)",
+        "EW8: Wed, 8:00–10:45 pm (one evening a week)",
+        "ER8: Thu, 8:00–10:45 pm (one evening a week)",
+        "EF8: Fri, 8:00–10:45 pm (one evening a week)"
+      ],
+      "show_if": "teach_fall = Yes"
+    },
+    {
+      "id": "bell_other",
+      "type": "text",
+      "text": "Do you prefer any other bell codes?",
+      "help": "See the [full list of Fall and Spring bell codes](https://employees.brooklyn.edu/base/fall-and-spring-bell-codes/) and type the codes, separated by commas (e.g., M3, TY9).",
+      "show_if": "teach_fall = Yes"
     },
     {
       "id": "summer_heading",
       "type": "info",
       "text": "Summer 2027",
-      "help": "Summer 2027 has two sessions open for teaching. Summer Session 3 is reserved for Experimental Psychology, so it is not listed here.\n\n**Summer Session 1:** dates to come\n\n**Summer Session 2:** dates to come"
+      "help": "Summer 2027 has two sessions open for teaching. Summer Session 3 is reserved for Experimental Psychology, so it is not listed here.\n\n**Summer Session 1:** June 2 – July 13, 2027\n\n**Summer Session 2:** July 14 – August 19, 2027"
     },
     {
       "id": "teach_summer",
