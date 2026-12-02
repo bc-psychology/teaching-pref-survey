@@ -1,4 +1,4 @@
-import { availabilityBlocks, availabilityDays, bellOptions, blockLabel, cellKey, DAY_NAMES, setting } from "./logic";
+import { availabilityBlocks, choiceList, availabilityDays, bellOptions, blockLabel, cellKey, DAY_NAMES, setting } from "./logic";
 import type { AnswerValue, AvailabilityAnswer, ChoiceAnswer, CourseAnswer, Question, Survey } from "./types";
 
 /** An answer in plain words, for the confirmation page. */
@@ -10,7 +10,7 @@ export function answerSummary(survey: Survey, q: Question, v: AnswerValue | unde
       return [a.explain ? `${a.value}: ${a.explain}` : a.value];
     }
     case "checkboxes":
-      return (v as ChoiceAnswer[]).map((a) => (a.explain ? `${a.value}: ${a.explain}` : a.value));
+      return choiceList(v).map((a) => (a.explain ? `${a.value}: ${a.explain}` : a.value));
     case "number": {
       const unit = setting(q, "unit");
       return [unit ? `${v} ${unit}` : String(v)];

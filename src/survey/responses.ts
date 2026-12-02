@@ -1,5 +1,5 @@
 import * as XLSX from "xlsx";
-import { availabilityBlocks, availabilityDays, bellCodes, cellKey, emailList, flag, optionLabels, setting } from "./logic";
+import { availabilityBlocks, availabilityDays, bellCodes, cellKey, choiceList, emailList, flag, optionLabels, setting } from "./logic";
 import type { AvailabilityAnswer, ChoiceAnswer, CourseAnswer, ResponseFile, Survey } from "./types";
 
 export function readResponse(data: unknown): ResponseFile {
@@ -29,16 +29,25 @@ export function responsesTable(survey: Survey, responses: ResponseFile[]): (stri
         cols.push({ header: q.id, get: (r) => (a(r) as ChoiceAnswer | undefined)?.value ?? "" });
         cols.push({ header: `${q.id} (explain)`, get: (r) => (a(r) as ChoiceAnswer | undefined)?.explain ?? "" });
         break;
-      case "checkboxes":
-        for (const label of optionLabels(q))
+      case "checkboxes": {
+        const labels = optionLabels(q);
+        for (const label of labels)
           cols.push({
             header: `${q.id}: ${label}`,
             get: (r) => {
-              const hit = ((a(r) as ChoiceAnswer[] | undefined) ?? []).find((x) => x.value === label);
+              const hit = choiceList(a(r)).find((x) => x.value === label);
               return hit ? hit.explain || "yes" : "";
             },
           });
+        // Answers that match no current option (given before the options changed).
+        const offList = (r: ResponseFile) => choiceList(a(r)).filter((x) => !labels.includes(x.value));
+        if (responses.some((r) => offList(r).length))
+          cols.push({
+            header: `${q.id}: earlier answer`,
+            get: (r) => offList(r).map((x) => (x.explain ? `${x.value}: ${x.explain}` : x.value)).join("; "),
+          });
         break;
+      }
       case "numbers":
         for (const label of optionLabels(q))
           cols.push({ header: `${q.id}: ${label}`, get: (r) => (a(r) as Record<string, number> | undefined)?.[label] ?? "" });
@@ -176,7 +185,13 @@ export interface ResponseBundle {
 
 export function responseBundle(survey: Survey, responses: ResponseFile[], now = new Date()): ResponseBundle {
   // Tokens are personal links; the bundle identifies people by person_id only.
-  const clean = latestPerPerson(responses).map(({ token: _token, ...r }) => r);
+  // Checkboxes answers are always lists in the bundle, even ones given while the question was a choice.
+  const boxes = survey.questions.filter((q) => q.type === "checkboxes").map((q) => q.id);
+  const clean = latestPerPerson(responses).map(({ token: _token, ...r }) => {
+    const answers = { ...r.answers };
+    for (const id of boxes) if (answers[id] !== undefined) answers[id] = choiceList(answers[id]);
+    return { ...r, answers };
+  });
   return { format: BUNDLE_FORMAT, bundle_version: 1, exported_at: now.toISOString(), survey, responses: clean };
 }
 

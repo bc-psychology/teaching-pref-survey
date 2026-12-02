@@ -166,6 +166,22 @@ describe("the Summer and Fall 2027 survey", () => {
     expect(answerProblems(s, { teach_summer: "Yes", summer_sessions: [{ value: "Summer Session 1" }], summer1_modality: [] }).summer1_modality).toBeDefined();
     expect(answerSummary(s, q, [{ value: "Online synchronous" }, { value: "Other", explain: "Hybrid" }])).toEqual(["Online synchronous", "Other: Hybrid"]);
   });
+  it("still reads modality answers given while the questions were single choice", () => {
+    const old: ResponseFile = {
+      format: "tps-response",
+      survey_id: s.id,
+      survey_version: 1,
+      submitted_at: "2026-12-01T20:22:23.210Z",
+      answers: { name: "A", email: "a@example.edu", modality_nonfaculty: { value: "All in-person" }, summer1_modality: { value: "In person" } },
+    };
+    const q = s.questions.find((x) => x.id === "modality_nonfaculty")!;
+    expect(answerSummary(s, q, old.answers.modality_nonfaculty)).toEqual(["All in-person"]);
+    const t = responsesTable(s, [old]);
+    const col = (h: string) => t[1][(t[0] as string[]).indexOf(h)];
+    expect(col("modality_nonfaculty: earlier answer")).toBe("All in-person");
+    expect(col("summer1_modality: In person")).toBe("yes");
+    expect(responseBundle(s, [old]).responses[0].answers.summer1_modality).toEqual([{ value: "In person" }]);
+  });
   it("asks about each summer session ticked", () => {
     const a = ids({ teach_summer: "Yes", summer_sessions: [{ value: "Summer Session 2" }] });
     expect(a).toContain("summer2_courses");

@@ -218,6 +218,18 @@ export function parseCondition(src: string): Comparison[][] | { error: string } 
   return groups;
 }
 
+/**
+ * A checkboxes answer as a list. Also reads a single pick, which is how answers look when a
+ * question was a choice question at the time the person answered.
+ */
+export function choiceList(v: AnswerValue | undefined): ChoiceAnswer[] {
+  if (v === undefined || v === null || v === "") return [];
+  if (Array.isArray(v)) return v as ChoiceAnswer[];
+  if (typeof v === "string") return [{ value: v }];
+  if (typeof v === "object" && "value" in v) return [v as ChoiceAnswer];
+  return [];
+}
+
 /** The answer reduced to comparable strings. */
 export function answerStrings(v: AnswerValue | undefined): string[] {
   if (v === undefined || v === null || v === "") return [];
