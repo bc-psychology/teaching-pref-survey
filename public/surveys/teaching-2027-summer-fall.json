@@ -253,26 +253,28 @@
     },
     {
       "id": "modality",
-      "type": "choice",
-      "text": "For the Fall 2027 semester, what is your preferred teaching modality?",
-      "help": "We are moving the majority of courses in person, and the college rule still applies: at least 1 course per semester must be in person unless you have an HR waiver. Online courses are expected to have an in-person final exam.",
+      "type": "checkboxes",
+      "text": "For the Fall 2027 semester, which modalities would you be willing to teach in? Check all that apply.",
+      "help": "We are moving the majority of courses in person, and the college rule still applies: at least 1 course per semester must be in person unless you have an HR waiver. Online courses are expected to have an in-person final exam.\n\n**Online synchronous:** live online class meetings at scheduled times.\n\n**Online asynchronous:** no scheduled class meetings.\n\n**Other:** for example, a hybrid format (some meetings in person, some online). We offer these only occasionally.",
       "options": [
-        "All in-person",
-        "A mix of in-person and online",
-        "Prefer online"
+        "In person",
+        "Online synchronous",
+        "Online asynchronous",
+        "Other [explain: Please describe, for example a hybrid format]"
       ],
       "required": true,
       "show_if": "teach_fall = Yes"
     },
     {
       "id": "modality_nonfaculty",
-      "type": "choice",
-      "text": "For the Fall 2027 semester, what is your preferred teaching modality?",
-      "help": "We are moving the majority of courses in person, and online courses are expected to have an in-person final exam. There may be opportunities to teach online if you have training or experience in that modality.",
+      "type": "checkboxes",
+      "text": "For the Fall 2027 semester, which modalities would you be willing to teach in? Check all that apply.",
+      "help": "We are moving the majority of courses in person, and online courses are expected to have an in-person final exam. There may be opportunities to teach online if you have training or experience in that modality.\n\n**Online synchronous:** live online class meetings at scheduled times.\n\n**Online asynchronous:** no scheduled class meetings.\n\n**Other:** for example, a hybrid format (some meetings in person, some online). We offer these only occasionally.",
       "options": [
-        "All in-person",
-        "A mix of in-person and online",
-        "Prefer online"
+        "In person",
+        "Online synchronous",
+        "Online asynchronous",
+        "Other [explain: Please describe, for example a hybrid format]"
       ],
       "required": true,
       "show_if": "teach_fall_adjunct = Yes or teach_fall_obligation != No"
@@ -281,14 +283,14 @@
       "id": "online_experience",
       "type": "longtext",
       "text": "What training and/or experience do you have teaching online courses?",
-      "show_if": "modality_nonfaculty != All in-person"
+      "show_if": "modality_nonfaculty = Online synchronous or modality_nonfaculty = Online asynchronous or modality_nonfaculty = Other"
     },
     {
       "id": "exam_info",
       "type": "info",
       "text": "Final exams for online courses",
       "help": "All online courses have an in-person final exam.\n\nOnline synchronous final exams are held during the time slot that goes with your bell code (e.g., EW6).\n\nIf you want to teach an online asynchronous course, tell us below when during finals week you are available to hold the exam ([academic calendar](https://www.brooklyn.edu/registrar/academic-calendars/)). Scheduling sets the exact day and time, but we can request your preferred slot. The late afternoon and evening slots are generally easier to book.",
-      "show_if": "modality != All in-person or modality_nonfaculty != All in-person"
+      "show_if": "modality = Online synchronous or modality = Online asynchronous or modality_nonfaculty = Online synchronous or modality_nonfaculty = Online asynchronous"
     },
     {
       "id": "exam_slots",
@@ -302,7 +304,7 @@
         "6:00–8:00 pm",
         "8:30–10:30 pm"
       ],
-      "show_if": "modality != All in-person or modality_nonfaculty != All in-person"
+      "show_if": "modality = Online asynchronous or modality_nonfaculty = Online asynchronous"
     },
     {
       "id": "courses",
@@ -449,13 +451,14 @@
     },
     {
       "id": "adjunct_modality",
-      "type": "choice",
-      "text": "For the Fall 2027 semester, what is your preferred teaching modality?",
-      "help": "We are moving the majority of courses in person, and online courses are expected to have an in-person final exam. There may be opportunities to teach online if you have training or experience in that modality.",
+      "type": "checkboxes",
+      "text": "For the Fall 2027 semester, which modalities would you be willing to teach in? Check all that apply.",
+      "help": "We are moving the majority of courses in person, and online courses are expected to have an in-person final exam. There may be opportunities to teach online if you have training or experience in that modality.\n\n**Online synchronous:** live online class meetings at scheduled times.\n\n**Online asynchronous:** no scheduled class meetings.\n\n**Other:** for example, a hybrid format (some meetings in person, some online). We offer these only occasionally.",
       "options": [
-        "All in-person",
-        "A mix of in-person and online",
-        "Prefer online"
+        "In person",
+        "Online synchronous",
+        "Online asynchronous",
+        "Other [explain: Please describe, for example a hybrid format]"
       ],
       "required": true,
       "show_if": "also_adjunct = Yes and teach_fall_obligation = No"
@@ -465,7 +468,7 @@
       "type": "info",
       "text": "Final exams for online courses",
       "help": "All online courses have an in-person final exam.\n\nOnline synchronous final exams are held during the time slot that goes with your bell code (e.g., EW6).\n\nIf you want to teach an online asynchronous course, tell us below when during finals week you are available to hold the exam ([academic calendar](https://www.brooklyn.edu/registrar/academic-calendars/)). Scheduling sets the exact day and time, but we can request your preferred slot. The late afternoon and evening slots are generally easier to book.",
-      "show_if": "adjunct_modality != All in-person"
+      "show_if": "adjunct_modality = Online synchronous or adjunct_modality = Online asynchronous"
     },
     {
       "id": "adjunct_exam_slots",
@@ -479,7 +482,7 @@
         "6:00–8:00 pm",
         "8:30–10:30 pm"
       ],
-      "show_if": "adjunct_modality != All in-person"
+      "show_if": "adjunct_modality = Online asynchronous"
     },
     {
       "id": "adjunct_bell_codes",
@@ -610,12 +613,14 @@
     },
     {
       "id": "summer1_modality",
-      "type": "choice",
-      "text": "For Summer Session 1, what is your preferred teaching modality?",
+      "type": "checkboxes",
+      "text": "For Summer Session 1, which modalities would you be willing to teach in? Check all that apply.",
+      "help": "**Online synchronous:** live online class meetings at scheduled times.\n\n**Online asynchronous:** no scheduled class meetings.\n\n**Other:** for example, a hybrid format (some meetings in person, some online). We offer these only occasionally.",
       "options": [
         "In person",
-        "Online",
-        "No preference"
+        "Online synchronous",
+        "Online asynchronous",
+        "Other [explain: Please describe, for example a hybrid format]"
       ],
       "required": true,
       "show_if": "summer_sessions = Summer Session 1"
@@ -635,12 +640,14 @@
     },
     {
       "id": "summer2_modality",
-      "type": "choice",
-      "text": "For Summer Session 2, what is your preferred teaching modality?",
+      "type": "checkboxes",
+      "text": "For Summer Session 2, which modalities would you be willing to teach in? Check all that apply.",
+      "help": "**Online synchronous:** live online class meetings at scheduled times.\n\n**Online asynchronous:** no scheduled class meetings.\n\n**Other:** for example, a hybrid format (some meetings in person, some online). We offer these only occasionally.",
       "options": [
         "In person",
-        "Online",
-        "No preference"
+        "Online synchronous",
+        "Online asynchronous",
+        "Other [explain: Please describe, for example a hybrid format]"
       ],
       "required": true,
       "show_if": "summer_sessions = Summer Session 2"

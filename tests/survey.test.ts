@@ -138,14 +138,33 @@ describe("the Summer and Fall 2027 survey", () => {
     const adjOnly = ids({ role: { value: "Doctoral student" }, teach_fall_obligation: { value: "No" }, also_adjunct: "Yes" });
     expect(adjOnly).toEqual(expect.arrayContaining(["advisor_permission", "adjunct_hours", "adjunct_courses", "adjunct_modality", "adjunct_bell_codes"]));
     expect(adjOnly).not.toContain("bell_codes");
-    const adjOnlyOnline = ids({ role: { value: "Doctoral student" }, teach_fall_obligation: { value: "No" }, also_adjunct: "Yes", adjunct_modality: { value: "Prefer online" } });
+    const adjOnlyOnline = ids({ role: { value: "Doctoral student" }, teach_fall_obligation: { value: "No" }, also_adjunct: "Yes", adjunct_modality: [{ value: "In person" }, { value: "Online asynchronous" }] });
     expect(adjOnlyOnline).toEqual(expect.arrayContaining(["adjunct_exam_info", "adjunct_exam_slots"]));
+    const adjOnlySync = ids({ role: { value: "Doctoral student" }, teach_fall_obligation: { value: "No" }, also_adjunct: "Yes", adjunct_modality: [{ value: "Online synchronous" }] });
+    expect(adjOnlySync).toContain("adjunct_exam_info");
+    expect(adjOnlySync).not.toContain("adjunct_exam_slots");
     const unsure = ids({ role: { value: "Doctoral student" }, teach_fall_obligation: { value: "I don't know" }, also_adjunct: "Yes" });
     expect(unsure).toEqual(expect.arrayContaining(["modality_nonfaculty", "lab_assignment", "lab_schedule_note", "bell_codes", "advisor_permission"]));
     expect(unsure).not.toContain("adjunct_modality");
     const both = ids({ role: { value: "Doctoral student" }, teach_fall_obligation: { value: "Yes" }, also_adjunct: "Yes" });
     expect(both).toContain("adjunct_courses");
     expect(both).not.toContain("adjunct_bell_codes");
+  });
+  it("lets people tick several modalities and follows the online ones", () => {
+    const fac = { role: { value: "Faculty" }, teach_fall: "Yes" };
+    expect(ids({ ...fac, modality: [{ value: "In person" }] })).not.toContain("exam_info");
+    const async = ids({ ...fac, modality: [{ value: "In person" }, { value: "Online asynchronous" }] });
+    expect(async).toEqual(expect.arrayContaining(["exam_info", "exam_slots"]));
+    expect(async).not.toContain("online_experience");
+    const adj = { role: { value: "Adjunct instructor" }, teach_fall_adjunct: "Yes" };
+    expect(ids({ ...adj, modality_nonfaculty: [{ value: "In person" }] })).not.toContain("online_experience");
+    const other = ids({ ...adj, modality_nonfaculty: [{ value: "Other", explain: "Hybrid" }] });
+    expect(other).toContain("online_experience");
+    expect(other).not.toContain("exam_info");
+    const q = s.questions.find((x) => x.id === "summer1_modality")!;
+    expect(q.type).toBe("checkboxes");
+    expect(answerProblems(s, { teach_summer: "Yes", summer_sessions: [{ value: "Summer Session 1" }], summer1_modality: [] }).summer1_modality).toBeDefined();
+    expect(answerSummary(s, q, [{ value: "Online synchronous" }, { value: "Other", explain: "Hybrid" }])).toEqual(["Online synchronous", "Other: Hybrid"]);
   });
   it("asks about each summer session ticked", () => {
     const a = ids({ teach_summer: "Yes", summer_sessions: [{ value: "Summer Session 2" }] });
